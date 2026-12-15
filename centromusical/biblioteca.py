@@ -1,5 +1,5 @@
 """Escanea la carpeta de música y mantiene un índice (caché) de etiquetas."""
-from mutagen import File
+from tinytag import TinyTag
 from . import config as C, almacen
 
 
@@ -14,9 +14,8 @@ def escanear(root, forzar=False):
         e = old.get(rel)
         if not e or e["m"] != st.st_mtime or e["s"] != st.st_size:
             try:
-                t = File(p, easy=True) or {}
-                g = lambda k: (t.get(k) or [""])[0]
-                e = dict(t=g("title") or p.stem, a=g("artist") or "?", g=g("genre") or "?")
+                t = TinyTag.get(str(p), duration=False)
+                e = dict(t=t.title or p.stem, a=t.artist or "?", g=t.genre or "?")
             except Exception:
                 e = dict(t=p.stem, a="?", g="?")
             e.update(m=st.st_mtime, s=st.st_size)

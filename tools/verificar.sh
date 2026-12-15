@@ -18,18 +18,20 @@ def t(n, f):
     except Exception as e:
         bad += 1; print("FALLO", n, "->", e)
 def imp():
-    import mutagen, PIL, miniaudio
-    return f"mutagen {mutagen.version_string}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
+    import tinytag, PIL, miniaudio
+    return f"tinytag {tinytag.__version__}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
 t("librerías", imp)
 import miniaudio
 from centromusical import config as C, audio, biblioteca, almacen, menus, portada
+audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
 (tmp / "m" / "sub").mkdir(parents=True)
 w = wave.open(str(tmp / "m" / "sub" / "tono.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100)
 w.writeframes(b"".join(struct.pack("<hh", int(6000 * math.sin(i / 20)), 0) for i in range(44100))); w.close()
 def dev():
     d = miniaudio.Devices().get_playbacks()
-    if not d: raise Exception("no hay dispositivo de audio (ALSA/Pulse/PipeWire)")
+    if not d and not os.environ.get("CI"): raise Exception("no hay dispositivo de audio (ALSA/Pulse/PipeWire)")
+    if not d: return "sin dispositivo (permitido en CI)"
     return d[0]["name"]
 t("dispositivo de audio", dev)
 def dec():
@@ -50,6 +52,27 @@ def lis():
     menus.anadir(L[0], P); almacen.guardar_listas(P)
     if almacen.leer_json(C.LST) != {"Prueba": ["sub/tono.wav"]}: raise Exception("lista no guardada")
 t("listas propias", lis)
+def mp3():
+    """Crea un mp3 con etiquetas ID3 y portada, y comprueba etiquetas, portada y decodificación."""
+    import io
+    from PIL import Image
+    png = io.BytesIO(); Image.new("RGB", (64, 64), (200, 30, 30)).save(png, "PNG")
+    fr = lambda i, d: i.encode() + len(d).to_bytes(4, "big") + b"\0\0" + d
+    tx = lambda i, v: fr(i, b"\0" + v.encode("latin-1"))
+    body = tx("TIT2", "Cancion Uno") + tx("TPE1", "Artista X") + tx("TCON", "Rock") + fr("APIC", b"\0image/png\0\3\0" + png.getvalue())
+    n = len(body); sz = bytes([(n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127])
+    audio = (b"\xff\xfb\x90\x64" + b"\0" * 413) * 60
+    d = tmp / "mp3"; d.mkdir(exist_ok=True); f = d / "uno.mp3"
+    f.write_bytes(b"ID3\3\0\0" + sz + body + audio)
+    C.IDX = tmp / "indice_mp3.json"
+    L = biblioteca.escanear(d, True)
+    if (L[0]["t"], L[0]["a"], L[0]["g"]) != ("Cancion Uno", "Artista X", "Rock"): raise Exception(f"etiquetas mal leídas: {L[0]}")
+    if "200;30;30" not in "".join(portada.portada(f)): raise Exception("no se leyó la portada incrustada")
+    st = {"p": False, "fin": False, "fr": 0}; g = audio_mod.flujo(f, st); next(g)
+    while not st["fin"]: g.send(1024)
+    return "etiquetas, portada y decodificación"
+t("mp3 con etiquetas y portada", mp3)
+
 t("portada ASCII", lambda: len(portada.portada(tmp / "m" / "sub" / "tono.wav")) == 25 or (_ for _ in ()).throw(Exception("tamaño")))
 
 # ---- Prueba completa de la aplicación con teclado simulado (pty) ----

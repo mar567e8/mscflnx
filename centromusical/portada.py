@@ -1,6 +1,6 @@
 """Portada en ASCII a color (medios bloques ▀ con colores de 24 bits)."""
 import io
-from mutagen.id3 import ID3
+from tinytag import TinyTag
 from PIL import Image
 from . import config as C
 
@@ -8,8 +8,8 @@ from . import config as C
 def portada(p):
     im = None
     try:
-        for x in ID3(p).getall("APIC"):
-            im = Image.open(io.BytesIO(x.data)); break
+        img = TinyTag.get(str(p), tags=True, duration=False, image=True).images.any
+        if img: im = Image.open(io.BytesIO(img.data))
     except Exception:
         pass
     if not im:

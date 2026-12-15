@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  verificar:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar entorno portátil
+        run: ARCHS=$(uname -m) ./tools/bootstrap.sh
+      - name: Verificar
+        run: ./tools/verificar.sh
+        env:
+          CI: "true"

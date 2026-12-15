@@ -1,25 +1,108 @@
-# Centro Musical
-Reproductor de terminal para Linux (x86_64 / aarch64), portátil y offline. Portada ASCII a color, biblioteca, listas propias y aprendizaje con tu historial de Spotify.
+# 🎵 Centro Musical
 
-## Empezar
-    ./tools/bootstrap.sh              # una vez: descarga Python portable y librerías
-    ./tools/verificar.sh [--sonido]   # prueba todo (con --sonido suena un tono)
-    ./musica.sh RUTA_MUSICA           # absoluta o relativa; se recuerda
-    ./musica.sh -s zips_spotify       # importa el historial (zip o carpeta)
-    ./musica.sh -r                    # relee las etiquetas
+Un reproductor de música **para la terminal de Linux**: sencillo, portátil y sin nubes. Muestra la portada en colores con caracteres, aprende tus gustos (puede usar tu historial de Spotify), tiene biblioteca y listas propias, y no necesita instalar nada en tu sistema.
 
-Teclas (cambiables en `config.py`): n siguiente · p pausa · a añadir a lista · b biblioteca · q salir.
-Sin tarjeta de sonido: `MUSICA_SIN_AUDIO=1`. Datos en otra carpeta: `MUSICA_DATOS=/ruta`.
+```
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ← la portada, dibujada con colores
+ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
 
-## Estructura (cada módulo hace una sola cosa)
+ Canción Uno
+ Artista X · Rock
+
+ n siguiente | p pausa | a añadir a lista | b biblioteca | q salir
+```
+
+**Español** · [English](README.en.md)
+
+## ✨ Qué hace
+- Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).
+- **Aprende** de lo que escuchas y salta menos las canciones que te gustan. Opcional: importa tu historial de Spotify.
+- **Biblioteca** (tecla `b`): buscar, géneros, artistas, tus listas y estadísticas.
+- **Listas propias** (tecla `a` para añadir lo que suena).
+- **Portátil y offline**: lleva su propio Python y sus librerías. Funciona en casi cualquier Linux (x86_64 y ARM64, como una Raspberry Pi de 64 bits).
+
+## 🚀 Guía rápida para novatos
+No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (en la mayoría de escritorios se abre con `Ctrl+Alt+T`, o buscando "Terminal" en el menú).
+
+**Necesitas:** un Linux, conexión a internet **solo la primera vez**, y música en una carpeta.
+
+**1. Descarga el proyecto**
+```
+git clone URL_DE_ESTE_REPOSITORIO
+cd musica
+```
+(Si no tienes `git`, en la página del repositorio pulsa **Code → Download ZIP**, descomprime y entra en la carpeta con `cd`.)
+
+**2. Prepara el entorno (una sola vez)** — descarga Python y las librerías dentro de la carpeta, sin tocar tu sistema:
+```
+./tools/bootstrap.sh
+```
+
+**3. Comprueba que todo funciona**
+```
+./tools/verificar.sh --sonido
+```
+Debe terminar con `TODO CORRECTO` y oirás un tono corto.
+
+**4. ¡A escuchar!** Dile dónde está tu música:
+```
+./musica.sh ~/Música
+```
+La próxima vez basta con `./musica.sh`: recuerda la carpeta.
+
+## ⌨️ Teclas
+| Tecla | Acción |
+|---|---|
+| `n` | Siguiente canción |
+| `p` | Pausa / continuar |
+| `a` | Añadir la canción que suena a una lista (existente o nueva) |
+| `b` | Abrir la biblioteca |
+| `q` | Salir (no penaliza la canción) |
+
+En los menús escribes el **número** de la opción y pulsas Enter. Enter solo = volver.
+
+## 📚 Biblioteca y listas
+Pulsa `b`: **1** buscar · **2** géneros · **3** artistas · **4** mis listas · **5** estadísticas.
+En *mis listas*: `n` crea una lista, el número la abre; dentro: `p` reproducir, `+` añadir canciones, `-2` quita la nº 2, `x` borra la lista.
+
+## 🎧 Importar tu historial de Spotify (opcional)
+Sirve para que el programa conozca tus gustos desde el primer día.
+1. En Spotify (web) → **Cuenta → Privacidad** → pide **"Historial de streaming ampliado"**. Te enviarán un `.zip` por correo (puede tardar días).
+2. Guárdalo y ejecuta: `./musica.sh -s ruta/al/archivo.zip` (también vale una carpeta con varios zips).
+
+Tus datos se quedan en tu ordenador, dentro de `datos/`.
+
+## 🧰 Otros comandos
+```
+./musica.sh -r        # releer las etiquetas de toda la música (si cambiaste archivos)
+MUSICA_SIN_AUDIO=1 ./musica.sh   # sin tarjeta de sonido (pruebas)
+MUSICA_DATOS=/ruta ./musica.sh   # guardar los datos en otra carpeta
+```
+
+## 🩺 Si algo falla
+| Problema | Solución |
+|---|---|
+| `Permission denied` al ejecutar | `chmod +x musica.sh tools/*.sh` |
+| `falta runtime/...` | Ejecuta primero `./tools/bootstrap.sh` |
+| `Arquitectura no soportada` | Solo x86_64 y ARM64. En Raspberry Pi usa un sistema de **64 bits** |
+| No suena | Prueba `./tools/verificar.sh --sonido`. Revisa que el volumen no esté en silencio y que haya salida de audio (ALSA, PulseAudio o PipeWire) |
+| `No hay música en ...` | Comprueba la ruta; solo busca mp3, flac, ogg y wav (también en subcarpetas) |
+| Portada con colores raros | Usa un terminal moderno (GNOME Terminal, Konsole, kitty, Alacritty…) |
+| Distros muy antiguas o sin glibc (Alpine) | No compatibles de momento |
+
+¿Sigue fallando? Abre un *issue* con el resultado de `./tools/verificar.sh`.
+
+## 🧩 ¿Cómo está hecho?
+Cada archivo del paquete `centromusical/` hace una sola cosa:
+
 | Módulo | Qué hace |
 |---|---|
-| `config.py` | Rutas, teclas, umbrales, tamaño de portada, formatos. **Empieza por aquí.** |
+| `config.py` | Rutas, teclas, umbrales, portada, formatos. **Empieza por aquí** |
 | `aprendizaje.py` | Puntuaciones y `peso()`: cómo se elige la siguiente canción |
 | `spotify.py` | Importa el historial de Spotify |
-| `biblioteca.py` | Escanea la música y cachea las etiquetas |
-| `almacen.py` | Lee/escribe los JSON de `datos/` |
-| `listas.py` | Operaciones sobre listas de reproducción |
+| `biblioteca.py` | Escanea la música y cachea etiquetas |
+| `almacen.py` | Lee y escribe los JSON de `datos/` |
+| `listas.py` | Operaciones sobre listas |
 | `portada.py` | Portada ASCII a color |
 | `audio.py` | Flujo con pausa, dispositivo real y dispositivo nulo |
 | `terminal.py` | Teclas sueltas vs. modo normal |
@@ -27,11 +110,16 @@ Sin tarjeta de sonido: `MUSICA_SIN_AUDIO=1`. Datos en otra carpeta: `MUSICA_DATO
 | `reproductor.py` | Pantalla de reproducción y teclas |
 | `app.py` | Argumentos y bucle principal |
 
-## Personalizar (ideas)
-- Otro algoritmo de gustos: edita `aprendizaje.peso()`.
-- Otra portada o tamaño: `portada.py` / `config.py`.
-- Nuevo menú o tecla: añade la función en `menus.py` y engánchala en `reproductor.py`.
-- Antes de enviar cambios, ejecuta `./tools/verificar.sh`.
+## 🛠️ Personalízalo
+- Cambiar teclas, tamaño de portada o formatos → `centromusical/config.py`.
+- Otro algoritmo de gustos → `aprendizaje.peso()`.
+- Nuevos menús o teclas → guía completa en [docs/DESARROLLO.md](docs/DESARROLLO.md).
 
-## Licencia
-MIT (ver `LICENSE`).
+## 🤝 Contribuir
+¡Toda ayuda cuenta, también la de quien empieza! Lee [CONTRIBUTING.md](CONTRIBUTING.md). Antes de enviar cambios ejecuta `./tools/verificar.sh`. Ideas en marcha: versión para ESP32, más formatos, temas de color, traducciones.
+
+## 💖 Apoyar el proyecto
+Si te sirve y quieres ayudar a que siga creciendo, puedes colaborar con una donación (botón **Sponsor** del repositorio). Dar una estrella ⭐ o compartirlo también ayuda mucho.
+
+## 📄 Licencia
+[MIT](LICENSE) © 2026 Marco Acebes Luna. Librerías de terceros en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
