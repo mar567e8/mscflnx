@@ -23,6 +23,7 @@ def imp():
 t("librerías", imp)
 import miniaudio
 from centromusical import config as C, audio, biblioteca, almacen, menus, portada, spotify as spotify_mod
+from centromusical.app import completar_cola
 audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
 (tmp / "m" / "sub").mkdir(parents=True)
@@ -40,6 +41,59 @@ def dec():
     if st["fr"] < 40000: raise Exception("decodificación incompleta")
     return f"{st['fr']} frames"
 t("decodificar audio", dec)
+def cache_audio():
+    cache = audio.CacheAudio()
+    p = tmp / "m" / "sub" / "tono.wav"
+    x = {"p": p, "r": str(p), "t": "tono", "a": "prueba"}
+    try:
+        cache.priorizar([x])
+        preparado = cache.obtener(p)
+        if not preparado.inicio: raise Exception("no se precargó audio")
+        esperado = bytes(preparado.buffer[:2048])
+        st = {"p": False, "fin": False, "fr": 0}
+        g = audio.flujo(p, st, preparado); next(g)
+        if g.send(512) != esperado: raise Exception("se omitió el inicio precargado")
+        cache.registrar(p, preparado)
+        repetido = cache.obtener(p)
+        if not repetido.buffer.startswith(repetido.inicio): raise Exception("no se reutilizó el inicio reciente")
+        return "precarga acotada y reutilizable al repetir"
+    finally:
+        cache.cerrar()
+t("caché de audio", cache_audio)
+def device_callback():
+    import time
+    p = tmp / "m" / "sub" / "tono.wav"
+    cache = audio.CacheAudio()
+    salida = audio.SalidaAudio(miniaudio.PlaybackDevice(backends=[miniaudio.Backend.NULL]))
+    try:
+        for _ in range(2):
+            st = {"p": False, "fin": False, "fr": 0}
+            preparado = cache.obtener(p)
+            g = audio.flujo(p, st, preparado); next(g)
+            salida.reproducir(g, st)
+            deadline = time.time() + 5
+            while not st["fin"] and time.time() < deadline: time.sleep(.01)
+            if not st["fin"] or st["fr"] < 40000: raise Exception("no acabó el callback de audio")
+            salida.detener(st)
+            cache.registrar(p, preparado)
+    finally:
+        salida.cerrar()
+        cache.cerrar()
+    return "dos canciones por un único dispositivo miniaudio"
+t("dispositivo persistente", device_callback)
+def cola_siguiente():
+    pool = [
+        {"p": tmp / str(i), "r": str(i), "t": str(i), "a": "prueba"}
+        for i in range(4)
+    ]
+    q = []
+    completar_cola(q, pool, {}, {}, pool[0])
+    if len(q) != 3 or q[0]["r"] == pool[0]["r"]:
+        raise Exception("cola incompleta o repetición inmediata")
+    if any(a["r"] == b["r"] for a, b in zip(q, q[1:])):
+        raise Exception("repetición consecutiva en cola")
+    return "tres canciones próximas sin repetir consecutivamente"
+t("cola de reproducción", cola_siguiente)
 C.IDX = tmp / "indice.json"; C.LST = tmp / "listas.json"
 def idx():
     L = biblioteca.escanear(tmp / "m", True)
@@ -147,7 +201,7 @@ def e2e():
                 except OSError: raise Exception("la app terminó antes de tiempo; salida: " + repr(buf[-700:]))
         buf = buf.split(txt, 1)[1]
     def env_(x): os.write(fd, x.encode()); time.sleep(.15)
-    esp("n siguiente")                                   # arranca y suena
+    esp("Siguientes:"); esp("Recientes:"); esp("n siguiente")  # cola visible y arranca
     env_("a"); esp("nombre nuevo"); env_("Fav\n"); esp("n siguiente")   # añadir a lista
     env_("p"); env_("p")                                 # pausa y reanudar
     env_("b"); esp("BIBLIOTECA"); env_("4\n"); esp("Mis listas"); env_("1\n"); esp("== Fav =="); env_("p\n"); esp("n siguiente")  # reproducir lista

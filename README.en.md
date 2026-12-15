@@ -9,6 +9,7 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 - Plays **MP3, FLAC, OGG, and WAV** files from a folder you choose, including its subfolders.
 - Learns from what you listen to and is less likely to skip songs you enjoy. You can optionally import your Spotify streaming history.
 - Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
+- Keeps a lightweight queue: it prepares a short audio fragment for the next three tracks, retains the beginnings of the last three tracks in the session for faster replay, keeps the audio device open between songs, and displays both lists. Full songs are never loaded into memory.
 - Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CachyOS and other Arch-based distributions are supported; automated CI currently tests Ubuntu on both architectures. Alpine/musl is not supported.
 - **Works in Hyprland**: this is a terminal application, not a desktop-specific app. Run it in your terminal emulator (for example Kitty, foot, or Alacritty); audio uses the backend configured on your system.
 - Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.

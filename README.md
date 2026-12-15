@@ -19,6 +19,7 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 - **Aprende** de lo que escuchas y salta menos las canciones que te gustan. Opcional: importa tu historial de Spotify.
 - **Biblioteca** (tecla `b`): buscar, géneros, artistas, tus listas y estadísticas.
 - **Listas propias** (tecla `a` para añadir lo que suena).
+- **Cola y caché ligera**: prepara un fragmento corto de las 3 canciones siguientes, conserva el inicio de las 3 últimas de la sesión para repetirlas más rápido, mantiene abierto el dispositivo de audio entre canciones y muestra ambas listas. No carga canciones completas en memoria.
 - **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). CachyOS y otras distros basadas en Arch son compatibles; la CI automatizada comprueba Ubuntu en ambas arquitecturas. Alpine/musl no está soportado.
 - **También funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
 

@@ -4,8 +4,17 @@
 import sys
 import random
 import argparse
+from collections import deque
 from pathlib import Path
-from . import config as C, almacen, aprendizaje, biblioteca, menus, reproductor, terminal
+from . import config as C, almacen, aprendizaje, audio, biblioteca, menus, reproductor, terminal
+
+
+def completar_cola(cola, pool, H, U, anterior=None):
+    while len(cola) < 3 and pool:
+        previa = cola[-1] if cola else anterior
+        opciones = [x for x in pool if x["r"] != previa["r"]] if previa and len(pool) > 1 else pool
+        x = random.choices(opciones, [aprendizaje.peso(i, H, U) for i in opciones])[0]
+        cola.append(x)
 
 
 def main():
@@ -33,24 +42,34 @@ def main():
         P = almacen.cargar_listas()
     except (OSError, RuntimeError, ValueError) as e:
         sys.exit(f"No se pudieron cargar los datos: {e}")
-    pool, ult, nxt, cola = L, None, None, []
+    pool, cola, recientes = L, [], deque(maxlen=3)
     terminal.iniciar()
+    cache = audio.CacheAudio()
+    salida = None
     try:
+        try:
+            salida = audio.SalidaAudio()
+        except Exception as e:
+            sys.exit(f"No se pudo iniciar el audio: {e}")
         while True:
-            if nxt: x, nxt = nxt, None
-            elif cola: x = cola.pop(0)
-            else:
-                x = random.choices(pool, [aprendizaje.peso(i, H, U) for i in pool])[0]
-                if x is ult and len(pool) > 1: continue
-            ult = x
-            r = reproductor.reproducir(x, U, P)
+            if not cola:
+                completar_cola(cola, pool, H, U, recientes[0] if recientes else None)
+            x = cola.pop(0)
+            completar_cola(cola, pool, H, U, x)
+            r = reproductor.reproducir(x, U, P, cola[:3], list(recientes), cache, salida)
+            recientes.appendleft(x)
             if r == "salir": break
             if r == "biblioteca":
                 terminal.limpiar()
                 n2, p2, c2 = terminal.fuera(lambda: menus.biblioteca(L, H, U, P))
-                nxt = n2
-                if p2: pool = p2
-                if n2 or p2 or c2: cola = list(c2) if c2 else []
+                if p2:
+                    pool, cola = p2, []
+                if c2:
+                    cola = list(c2)
+                elif n2:
+                    cola = [n2]
     finally:
+        if salida: salida.cerrar()
+        cache.cerrar()
         terminal.restaurar()
         almacen.guardar_aprendizaje(H, U)
