@@ -1,0 +1,6 @@
+runtime/
+libs/
+datos/
+__pycache__/
+*.pyc
+dist/
