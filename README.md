@@ -9,3 +9,5 @@ Reproductor de terminal para Linux (x86_64 / aarch64), portátil y offline. Port
     ./musica.sh -r            # relee las etiquetas
 
 Teclas: n siguiente · p pausa · a añadir a lista · b biblioteca (buscar, géneros, artistas, mis listas, estadísticas) · q salir
+
+Sin tarjeta de sonido (pruebas/servidor): `MUSICA_SIN_AUDIO=1 ./musica.sh RUTA`. Datos en otra carpeta: `MUSICA_DATOS=/ruta`.

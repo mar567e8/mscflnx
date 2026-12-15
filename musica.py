@@ -4,7 +4,7 @@
 # datos/ (interna, se crea sola) guarda el índice de tus canciones, el aprendizaje y la última ruta.
 # Ejecuta ./musica.sh (trae su propio Python y librerías; no instala nada).
 # Teclas: n siguiente | p pausa | m menú | q salir   (salir NO penaliza)
-import argparse, os, sys, io, json, math, time, zipfile, random, select, termios, tty, collections
+import argparse, threading, os, sys, io, json, math, time, zipfile, random, select, termios, tty, collections
 from pathlib import Path
 from mutagen import File
 from mutagen.id3 import ID3
@@ -12,7 +12,7 @@ from PIL import Image
 import miniaudio
 
 B = Path(__file__).resolve().parent
-D = B / "datos"
+D = Path(os.environ.get("MUSICA_DATOS") or B / "datos")
 DB = D / "aprendizaje.json"
 IDX = D / "indice.json"
 CFG = D / "config.json"
@@ -148,11 +148,21 @@ def anadir(x, P):
     guardarP(P)
 
 
+class Nulo:  # "dispositivo" sin sonido (pruebas / máquinas sin audio): MUSICA_SIN_AUDIO=1
+    def start(self, g):
+        next(g); self.on = True
+        def run():
+            while self.on:
+                g.send(1024); time.sleep(1024 / 44100)
+        threading.Thread(target=run, daemon=True).start()
+    def close(self): self.on = False
+
+
 def reproducir(x, H, U, P):
     pintar(x)
     st = {"p": False, "fin": False, "fr": 0}
     try:
-        dev = miniaudio.PlaybackDevice(); dev.start(flujo(x["p"], st))
+        dev = Nulo() if os.environ.get("MUSICA_SIN_AUDIO") else miniaudio.PlaybackDevice(); dev.start(flujo(x["p"], st))
     except Exception as e:
         print("\nError de audio:", e); time.sleep(2); return "q"
     r = "fin"

@@ -50,6 +50,59 @@ def lis():
     if musica.jload(musica.LST) != {"Prueba": ["sub/tono.wav"]}: raise Exception("lista no guardada")
 t("listas propias", lis)
 t("portada ASCII", lambda: len(musica.portada(tmp / "m" / "sub" / "tono.wav")) == 25 or (_ for _ in ()).throw(Exception("tamaño")))
+
+# ---- Prueba completa de la aplicación con teclado simulado (pty) ----
+def e2e():
+    import pty, time, select as sl, zipfile, json, shutil
+    root = tmp / "mus"; root.mkdir(); datos = tmp / "datos"
+    for n in ("tono1", "tono2", "tono3"):
+        w = wave.open(str(root / (n + ".wav")), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100)
+        w.writeframes(b"".join(struct.pack("<hh", int(5000 * math.sin(i / 25)), 0) for i in range(44100 * 12))); w.close()
+    ev = [{"master_metadata_album_artist_name": "?", "master_metadata_track_name": "tono1", "ms_played": 200000}] * 3
+    with zipfile.ZipFile(tmp / "sp.zip", "w") as z: z.writestr("Streaming_History_Audio_0.json", json.dumps(ev))
+    env = dict(os.environ, MUSICA_DATOS=str(datos), MUSICA_SIN_AUDIO="1", TERM="xterm")
+    pid, fd = pty.fork()
+    if pid == 0:
+        os.execve(sys.executable, [sys.executable, str(Path(musica.__file__)), str(root), "-s", str(tmp / "sp.zip")], env)
+    buf = ""
+    def esp(txt, to=15):
+        nonlocal buf
+        fin = time.time() + to
+        while txt not in buf:
+            if time.time() > fin: raise Exception(f"no apareció «{txt}»; salida: " + repr(buf[-500:]))
+            if sl.select([fd], [], [], .2)[0]:
+                try: buf += os.read(fd, 65536).decode("utf8", "ignore")
+                except OSError: raise Exception("la app terminó antes de tiempo; salida: " + repr(buf[-700:]))
+        buf = buf.split(txt, 1)[1]
+    def env_(x): os.write(fd, x.encode()); time.sleep(.15)
+    esp("n siguiente")                                   # arranca y suena
+    env_("a"); esp("nombre nuevo"); env_("Fav\n"); esp("n siguiente")   # añadir a lista
+    env_("p"); env_("p")                                 # pausa y reanudar
+    env_("b"); esp("BIBLIOTECA"); env_("4\n"); esp("Mis listas"); env_("1\n"); esp("== Fav =="); env_("p\n"); esp("n siguiente")  # reproducir lista
+    env_("b"); esp("BIBLIOTECA"); env_("5\n"); esp("Top artistas"); esp("Enter para volver"); env_("\n"); esp("n siguiente")  # estadísticas
+    env_("b"); esp("BIBLIOTECA"); env_("2\n"); esp("1."); env_("1\n"); esp("n siguiente")  # géneros
+    env_("b"); esp("BIBLIOTECA"); env_("1\n"); esp("buscar:"); env_("tono2\n"); esp("nº:"); env_("1\n"); esp("n siguiente")  # buscar
+    env_("n"); esp("n siguiente")                        # siguiente
+    env_("b"); esp("BIBLIOTECA"); env_("4\n"); esp("Mis listas"); env_("n\n"); esp("nombre:"); env_("Otra\n"); esp("Mis listas"); 
+    env_("\n"); esp("n siguiente"); env_("q")   # cierra el menú y sale
+    t0 = time.time()
+    while time.time() - t0 < 10:
+        r, st = os.waitpid(pid, os.WNOHANG)
+        if r: break
+        try:
+            if sl.select([fd], [], [], .2)[0]: os.read(fd, 65536)
+        except OSError: pass
+    else:
+        os.kill(pid, 9); raise Exception("no salió con q")
+    if os.WEXITSTATUS(st) != 0: raise Exception(f"código de salida {os.WEXITSTATUS(st)}")
+    I = json.loads((datos / "indice.json").read_text()); H = json.loads((datos / "aprendizaje.json").read_text())
+    P = json.loads((datos / "listas.json").read_text())
+    assert len(I["f"]) == 3, "índice"
+    assert H["h"].get("t|?|tono1") == 3, "historial Spotify"
+    assert "Fav" in P and "Otra" in P and len(P["Fav"]) == 1, "listas"
+    assert (datos / "config.json").exists(), "config"
+    return "teclas, biblioteca, listas, Spotify, estadísticas y salida"
+t("aplicación completa", e2e)
 if "--sonido" in sys.argv:
     def son():
         d = miniaudio.PlaybackDevice(); st = {"p": False, "fin": False, "fr": 0}
