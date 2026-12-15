@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Importa el historial de Spotify (zip o carpeta con zips) y lo convierte en puntuaciones."""
 import json
 import zipfile

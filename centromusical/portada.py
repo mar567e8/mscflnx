@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Portada en ASCII a color (medios bloques ▀ con colores de 24 bits)."""
 import io
 from tinytag import TinyTag

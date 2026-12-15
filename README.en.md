@@ -40,5 +40,7 @@ Each module in `centromusical/` does one thing (see the table in the [Spanish RE
 ## Support
 If it is useful to you, a donation (repository **Sponsor** button), a ⭐ or sharing it helps it grow.
 
-## License
+## Authorship & license
+Created by **Marco Acebes Luna**. Open source (MIT): use, modify and share it, **keeping the copyright notice** (`LICENSE` and `NOTICE`). To cite it: `CITATION.cff`. To ship a self-contained bundle: `./tools/empaquetar.sh` (includes third-party licenses).
+
 [MIT](LICENSE) © 2026 Marco Acebes Luna. Third-party libraries: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

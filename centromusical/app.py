@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Punto de entrada: argumentos, carga de datos y bucle principal."""
 import sys
 import random

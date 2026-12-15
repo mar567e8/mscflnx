@@ -9,5 +9,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Carpeta de música por argumento; índice y datos en `datos/`.
 - `tools/bootstrap.sh` y `tools/verificar.sh` (prueba completa con teclado simulado).
 - Documentación, guía de desarrollo, CI y licencia MIT.
+- Avisos de autoría (SPDX en cada módulo, `NOTICE`, `AUTHORS`, `CITATION.cff`) y `tools/empaquetar.sh` con licencias de terceros.
 ### Cambiado
 - Etiquetas con `tinytag` (MIT) en lugar de `mutagen` (GPL) para facilitar la redistribución.

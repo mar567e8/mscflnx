@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Audio: flujo con pausa, dispositivo real (miniaudio) y dispositivo nulo para pruebas."""
 import os
 import time

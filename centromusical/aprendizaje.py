@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Gustos: puntuación por canción y artista, y selección con pesos. Cambia peso() a tu gusto."""
 import math
 import collections

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Lectura/escritura de datos (JSON) en la carpeta interna."""
 import json
 from pathlib import Path

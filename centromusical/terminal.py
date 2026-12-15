@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Modo del terminal: teclas sueltas durante la reproducción, modo normal para los menús."""
 import sys
 import termios

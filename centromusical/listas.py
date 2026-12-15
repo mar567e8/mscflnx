@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Operaciones sobre listas de reproducción: {nombre: [ruta relativa, ...]}."""
 
 

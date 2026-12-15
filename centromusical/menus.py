@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Menús interactivos (biblioteca, búsqueda, listas, estadísticas). Se usan con el terminal en modo normal."""
 from . import almacen, aprendizaje, listas as LS
 

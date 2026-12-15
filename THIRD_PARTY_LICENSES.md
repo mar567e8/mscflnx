@@ -7,5 +7,8 @@ Este repositorio **no incluye** estas piezas: `tools/bootstrap.sh` las descarga 
 | tinytag | MIT |
 | Pillow | MIT-CMU (HPND) |
 | miniaudio (Python) y la librería miniaudio de C | MIT / dominio público |
+| cffi, pycparser (las usa miniaudio) | MIT / BSD |
 
 Todas son permisivas y compatibles con la licencia MIT de este proyecto.
+
+`./tools/empaquetar.sh` crea un paquete con todo dentro e incluye en `LICENSES/` el texto de cada licencia, como exigen estas licencias.

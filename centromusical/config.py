@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Marco Acebes Luna
 """Ajustes y rutas. Este es el sitio para personalizar: teclas, umbrales, portada, formatos."""
 import os
 from pathlib import Path
