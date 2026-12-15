@@ -7,4 +7,4 @@ Reproductor de terminal para Linux (x86_64 / aarch64), portátil y offline. Port
     ./musica.sh -s zips_spotify   # importa el historial (zip o carpeta)
     ./musica.sh -r            # relee las etiquetas
 
-Teclas: n siguiente · p pausa · m menú · q salir
+Teclas: n siguiente · p pausa · a añadir a lista · b biblioteca (buscar, géneros, artistas, mis listas, estadísticas) · q salir
