@@ -1,6 +1,6 @@
 # 🎵 Centro Musical
 
-Un reproductor de música **para la terminal de Linux**: sencillo, portátil y sin nubes. Muestra la portada en colores con caracteres, aprende tus gustos (puede usar tu historial de Spotify), tiene biblioteca y listas propias, y no necesita instalar nada en tu sistema.
+Un reproductor de música local, **offline y adaptativo para la terminal de Linux**. Muestra portadas, aprende de lo que escuchas y ofrece biblioteca, listas y controles multimedia sin depender de una nube.
 
 ```
  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀      ← la portada, dibujada con colores
@@ -24,8 +24,12 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 - **Cola y caché ligera**: prepara un fragmento corto de las 3 canciones siguientes, conserva el inicio de las 3 últimas de la sesión para repetirlas más rápido, mantiene abierto el dispositivo de audio entre canciones y muestra ambas listas. No carga canciones completas en memoria.
 - **Interfaz por módulos**: elige el modo modular o una pantalla simple, y muestra u oculta por separado la ayuda de teclas, la cola y las canciones recientes.
 - **Controles de escritorio (MPRIS)**: aparece en los controles multimedia de escritorios Linux y clientes como Waybar; permite pausar, continuar, cambiar de canción, buscar y ajustar el volumen. La pantalla muestra el progreso y la duración. No necesita una ventana gráfica y funciona en Hyprland si hay una sesión D-Bus.
-- **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). CachyOS y otras distros basadas en Arch son compatibles; la CI automatizada comprueba Ubuntu en ambas arquitecturas. Alpine/musl no está soportado.
-- **También funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
+- **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). La CI está configurada para Ubuntu en ambas arquitecturas; se buscan pruebas de usuarios en CachyOS, Arch e Hyprland. Alpine/musl no está soportado.
+- **Funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
+
+## Para quién es
+
+Para quien ya tiene archivos de música y quiere una experiencia sencilla en terminal, con selección que aprende de lo que escucha y datos locales. No intenta reemplazar servicios de streaming ni ser un centro multimedia gráfico.
 
 ## 🚀 Guía rápida para novatos
 No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (en la mayoría de escritorios se abre con `Ctrl+Alt+T`, o buscando "Terminal" en el menú).
@@ -75,6 +79,10 @@ Debe terminar con `TODO CORRECTO` y oirás un tono corto.
 ./musica.sh ~/Música
 ```
 La próxima vez basta con `./musica.sh`: recuerda la carpeta.
+
+## Ayuda a probar la beta
+
+Si la pruebas, informa de qué funcionó y qué no mediante un [issue](https://github.com/mar567e8/mscflnx/issues/new/choose). Incluye distro y versión, arquitectura (`uname -m`), terminal, backend de audio y la salida de `./tools/verificar.sh`. Las pruebas reales en CachyOS, Hyprland y ARM64 son especialmente útiles.
 
 ## ⌨️ Teclas
 | Tecla | Acción |

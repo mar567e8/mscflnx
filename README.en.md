@@ -1,6 +1,6 @@
 # 🎵 Centro Musical
 
-A **music player for the Linux terminal**: simple, portable, and cloud-free. It displays album art using coloured terminal characters, learns your listening preferences (optionally from your Spotify history), and includes a music library and playlists.
+An **offline, adaptive music player for Linux terminals**. It displays album art, learns from what you listen to, and includes a library, playlists, and desktop controls without relying on the cloud.
 
 [Español](README.md) · **English**
 
@@ -14,9 +14,13 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 - Keeps a lightweight queue: it prepares a short audio fragment for the next three tracks, retains the beginnings of the last three tracks in the session for faster replay, keeps the audio device open between songs, and displays both lists. Full songs are never loaded into memory.
 - **Modular interface**: choose a modular or simple screen, and independently show or hide the key hints, upcoming queue, and recently played tracks.
 - **Desktop media controls (MPRIS)**: integrates with Linux desktop media controls and clients such as Waybar to pause, resume, change tracks, seek, and adjust volume. The player screen shows track progress and duration. It does not need a graphical window and works in Hyprland when a D-Bus session is available.
-- Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CachyOS and other Arch-based distributions are supported; automated CI currently tests Ubuntu on both architectures. Alpine/musl is not supported.
+- Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CI is configured for Ubuntu on both architectures; community testing on CachyOS, Arch, and Hyprland is welcome. Alpine/musl is not supported.
 - **Works in Hyprland**: this is a terminal application, not a desktop-specific app. Run it in your terminal emulator (for example Kitty, foot, or Alacritty); audio uses the backend configured on your system.
 - Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.
+
+## Who is it for?
+
+For people who already have local music files and want a simple terminal player that learns from listening history while keeping data on-device. It is not intended to replace streaming services or a graphical media center.
 
 ## Installation and first run
 
@@ -97,6 +101,10 @@ For a Spanish-language Linux installation, the folder may instead be:
 ```
 
 The player remembers the last music folder, so next time you can simply run `./musica.sh`.
+
+## Help test the beta
+
+If you try it, report what worked or failed in a [GitHub issue](https://github.com/mar567e8/mscflnx/issues/new/choose). Include your distribution and version, architecture (`uname -m`), terminal, audio backend, and the output of `./tools/verificar.sh`. Real-world tests on CachyOS, Hyprland, and ARM64 are especially useful.
 
 ## Playback controls
 

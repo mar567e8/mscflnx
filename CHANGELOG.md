@@ -1,6 +1,11 @@
 # Cambios
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Unreleased]
+### Cambiado
+- README enfocado en el público objetivo y una guía más útil para probar y reportar la beta.
+- Plantillas de issues piden contexto para reproducir fallos y priorizar solicitudes.
+
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido
 - Progreso y duración de la canción en pantalla; la duración se consulta al reproducir para no ralentizar el escaneo de la biblioteca.

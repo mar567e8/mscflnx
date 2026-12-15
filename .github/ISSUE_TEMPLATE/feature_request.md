@@ -5,6 +5,8 @@ labels: enhancement
 ---
 **Qué te gustaría poder hacer**
 
-**Por qué sería útil**
+**Qué problema resolvería y para quién**
+
+**Cómo lo resuelves ahora (si tienes una alternativa)**
 
 **¿Quieres intentar implementarlo?** (te ayudamos: mira docs/DESARROLLO.md)
