@@ -21,7 +21,8 @@ def imp():
     import mutagen, PIL, miniaudio
     return f"mutagen {mutagen.version_string}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
 t("librerías", imp)
-import miniaudio, musica
+import miniaudio
+from centromusical import config as C, audio, biblioteca, almacen, menus, portada
 tmp = Path(tempfile.mkdtemp())
 (tmp / "m" / "sub").mkdir(parents=True)
 w = wave.open(str(tmp / "m" / "sub" / "tono.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100)
@@ -32,24 +33,24 @@ def dev():
     return d[0]["name"]
 t("dispositivo de audio", dev)
 def dec():
-    st = {"p": False, "fin": False, "fr": 0}; g = musica.flujo(tmp / "m" / "sub" / "tono.wav", st); next(g)
+    st = {"p": False, "fin": False, "fr": 0}; g = audio.flujo(tmp / "m" / "sub" / "tono.wav", st); next(g)
     while not st["fin"]: g.send(1024)
     if st["fr"] < 40000: raise Exception("decodificación incompleta")
     return f"{st['fr']} frames"
 t("decodificar audio", dec)
-musica.IDX = tmp / "indice.json"; musica.LST = tmp / "listas.json"
+C.IDX = tmp / "indice.json"; C.LST = tmp / "listas.json"
 def idx():
-    L = musica.biblioteca(tmp / "m", True)
+    L = biblioteca.escanear(tmp / "m", True)
     if len(L) != 1 or L[0]["r"] != "sub/tono.wav": raise Exception("índice incorrecto")
-    L2 = musica.biblioteca(tmp / "m", False); return f"{len(L2)} canción, caché ok"
+    L2 = biblioteca.escanear(tmp / "m", False); return f"{len(L2)} canción, caché ok"
 t("índice de música", idx)
 def lis():
-    L = musica.biblioteca(tmp / "m", False); P = {}
+    L = biblioteca.escanear(tmp / "m", False); P = {}
     import builtins; it = iter(["Prueba"]); builtins.input = lambda *a: next(it)
-    musica.anadir(L[0], P); musica.guardarP(P)
-    if musica.jload(musica.LST) != {"Prueba": ["sub/tono.wav"]}: raise Exception("lista no guardada")
+    menus.anadir(L[0], P); almacen.guardar_listas(P)
+    if almacen.leer_json(C.LST) != {"Prueba": ["sub/tono.wav"]}: raise Exception("lista no guardada")
 t("listas propias", lis)
-t("portada ASCII", lambda: len(musica.portada(tmp / "m" / "sub" / "tono.wav")) == 25 or (_ for _ in ()).throw(Exception("tamaño")))
+t("portada ASCII", lambda: len(portada.portada(tmp / "m" / "sub" / "tono.wav")) == 25 or (_ for _ in ()).throw(Exception("tamaño")))
 
 # ---- Prueba completa de la aplicación con teclado simulado (pty) ----
 def e2e():
@@ -63,7 +64,7 @@ def e2e():
     env = dict(os.environ, MUSICA_DATOS=str(datos), MUSICA_SIN_AUDIO="1", TERM="xterm")
     pid, fd = pty.fork()
     if pid == 0:
-        os.execve(sys.executable, [sys.executable, str(Path(musica.__file__)), str(root), "-s", str(tmp / "sp.zip")], env)
+        os.execve(sys.executable, [sys.executable, "-m", "centromusical", str(root), "-s", str(tmp / "sp.zip")], env)
     buf = ""
     def esp(txt, to=15):
         nonlocal buf
@@ -106,7 +107,7 @@ t("aplicación completa", e2e)
 if "--sonido" in sys.argv:
     def son():
         d = miniaudio.PlaybackDevice(); st = {"p": False, "fin": False, "fr": 0}
-        d.start(musica.flujo(tmp / "m" / "sub" / "tono.wav", st))
+        d.start(audio.flujo(tmp / "m" / "sub" / "tono.wav", st))
         import time
         while not st["fin"]: time.sleep(.05)
         d.close()

@@ -1,0 +1,26 @@
+"""Escanea la carpeta de música y mantiene un índice (caché) de etiquetas."""
+from mutagen import File
+from . import config as C, almacen
+
+
+def escanear(root, forzar=False):
+    """Devuelve la lista de canciones: dict(p=ruta, r=ruta relativa, t=título, a=artista, g=género)."""
+    old = almacen.leer_json(C.IDX)
+    old = old.get("f", {}) if old.get("root") == str(root) and not forzar else {}
+    nuevo, L = {}, []
+    for p in sorted(root.rglob("*")):
+        if p.suffix.lower() not in C.EXT: continue
+        rel, st = str(p.relative_to(root)), p.stat()
+        e = old.get(rel)
+        if not e or e["m"] != st.st_mtime or e["s"] != st.st_size:
+            try:
+                t = File(p, easy=True) or {}
+                g = lambda k: (t.get(k) or [""])[0]
+                e = dict(t=g("title") or p.stem, a=g("artist") or "?", g=g("genre") or "?")
+            except Exception:
+                e = dict(t=p.stem, a="?", g="?")
+            e.update(m=st.st_mtime, s=st.st_size)
+        nuevo[rel] = e
+        L.append(dict(p=p, r=rel, t=e["t"], a=e["a"], g=e["g"]))
+    almacen.guardar_json(C.IDX, {"root": str(root), "f": nuevo})
+    return L
