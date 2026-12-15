@@ -330,6 +330,7 @@ async def _client_command(action, value=None):
             methods = {
                 "play": player.call_play,
                 "pause": player.call_pause,
+                "stop": player.call_stop,
                 "next": player.call_next,
                 "previous": player.call_previous,
             }
@@ -339,8 +340,8 @@ async def _client_command(action, value=None):
 
 
 def ejecutar_comando(action, value=None):
-    if action not in ("status", "play", "pause", "toggle", "next", "previous", "volume", "seek"):
-        raise ValueError("Uso: musica mpris [status|play|pause|toggle|next|previous|volume 0-1|seek segundos]")
+    if action not in ("status", "play", "pause", "toggle", "stop", "next", "previous", "volume", "seek"):
+        raise ValueError("Uso: musica mpris [status|play|pause|toggle|stop|next|previous|volume 0-1|seek segundos]")
     if action in ("volume", "seek"):
         try:
             value = float(value)

@@ -34,6 +34,7 @@ else
   SUFFIX=universal
 fi
 S=$(mktemp -d)
+trap 'rm -rf "$S"' EXIT
 N="musica-$V-$SUFFIX"
 mkdir -p "$S/$N/LICENSES" "$S/$N/runtime" "$S/$N/libs" dist
 tar --exclude=.git --exclude=datos --exclude=dist --exclude=__pycache__ \
@@ -49,6 +50,5 @@ for A in $ARCH_LIST; do
   done
 done
 tar -czf "dist/$N.tar.gz" -C "$S" "$N"
-rm -rf "$S"
 echo "Creado dist/$N.tar.gz ($(du -h "dist/$N.tar.gz" | cut -f1)); arquitecturas: $ARCH_LIST"
 echo "Licencias de terceros incluidas: $(tar -tzf "dist/$N.tar.gz" | grep -c "LICENSES/.")"

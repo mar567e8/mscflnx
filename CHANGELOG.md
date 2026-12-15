@@ -1,16 +1,19 @@
 # Cambios
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Unreleased]
+## [0.2.0-beta.2] - 2026-12-15
 ### Añadido
 - Progreso y duración de la canción en pantalla; la duración se consulta al reproducir para no ralentizar el escaneo de la biblioteca.
 - Controles MPRIS para ajustar el volumen y buscar en la pista, además de exponer la duración y la posición actuales.
-- Comandos `musica mpris volume 0-1` y `musica mpris seek segundos`.
+- Comandos `musica mpris volume 0-1`, `musica mpris seek segundos` y `musica mpris stop`.
 - Preparación por defecto de la arquitectura detectada y selección de ambas arquitecturas para crear un paquete universal.
 - Comprobaciones previas y mensajes claros para dependencias, descargas y arquitecturas no válidas.
 - Paquetes portátiles específicos por arquitectura o universales, con licencias de terceros incluidas.
+- La selección de la cola calcula los pesos una vez por llenado, evitando cálculos repetidos para bibliotecas grandes.
 ### Cambiado
 - La CI ejecuta las pruebas MPRIS dentro de una sesión D-Bus aislada.
+### Corregido
+- MPRIS Stop ahora pausa y reinicia la canción al principio, tanto desde el escritorio como desde la línea de comandos.
 
 ## [0.2.0-beta.1] - 2026-12-15
 ### Añadido

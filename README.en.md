@@ -4,7 +4,7 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 
 [Español](README.md) · **English**
 
-**Test beta:** [download the v0.2.0-beta.1 source (.zip)](https://github.com/mar567e8/mscflnx/archive/refs/tags/v0.2.0-beta.1.zip). Extract the ZIP, enter the folder, and run `./tools/bootstrap.sh`; then start it with `./musica.sh ~/Music`.
+**Test beta:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Download the `x86_64` or `aarch64` package for your computer, extract it, and run `./musica.sh ~/Music` from the extracted folder. The source ZIP requires preparing the environment with `./tools/bootstrap.sh`.
 
 ## Features
 
@@ -156,7 +156,7 @@ The modular screen is enabled by default. Settings are saved in `datos/preferenc
 ./musica.sh mpris seek 30                   # Seek forward 30 seconds (-10 seeks backward)
 ```
 
-Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|next|previous` commands control a player already running in the same desktop session. Use `./musica.sh mpris volume 0.5` to set the volume to 50%, or `./musica.sh mpris seek 30` to seek forward 30 seconds (`-10` seeks backward). Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
+Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|stop|next|previous` commands control a player already running in the same desktop session; `stop` pauses and resets the current track to the beginning. Use `./musica.sh mpris volume 0.5` to set the volume to 50%, or `./musica.sh mpris seek 30` to seek forward 30 seconds (`-10` seeks backward). Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
 
 ## Troubleshooting
 

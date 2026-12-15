@@ -51,8 +51,9 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 `./tools/verificar.sh` comprueba entorno, librerías, audio y búsqueda, volumen, caché, índice y duración, preferencias de módulos, controles MPRIS, etiquetas ID3, listas y **toda la aplicación con teclado simulado**. En Linux con D-Bus, `dbus-run-session -- env CI=true ./tools/verificar.sh` también ejecuta la integración MPRIS. Si añades una función, añade su comprobación allí.
 
 ## Publicar una versión
-1. Actualiza `CHANGELOG.md` y `__version__` en `centromusical/__init__.py`.
-2. `git tag -a v0.2.0 -m "v0.2.0" && git push --tags`.
+1. Actualiza `CHANGELOG.md`, `__version__` en `centromusical/__init__.py` y `CITATION.cff`.
+2. Ejecuta las pruebas y genera un paquete por cada arquitectura compatible.
+3. Crea y publica la etiqueta correspondiente, y adjunta los paquetes a una GitHub Release marcada como pre-release si es una beta.
 
 ## Dependencias y licencias
 Solo librerías con licencia compatible con GPL-3.0 (por ejemplo MIT/BSD/Apache). Anótalas en `THIRD_PARTY_LICENSES.md` y `requirements.txt`.

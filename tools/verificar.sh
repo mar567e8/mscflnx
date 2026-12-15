@@ -22,7 +22,7 @@ def imp():
     return f"tinytag {tinytag.__version__}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
 t("librerías", imp)
 import miniaudio
-from centromusical import config as C, audio, biblioteca, almacen, menus, portada, reproductor, spotify as spotify_mod
+from centromusical import config as C, audio, aprendizaje, biblioteca, almacen, menus, portada, reproductor, spotify as spotify_mod
 from centromusical.app import completar_cola
 audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
@@ -103,7 +103,10 @@ def cola_siguiente():
         for i in range(4)
     ]
     q = []
-    completar_cola(q, pool, {}, {}, pool[0])
+    from unittest.mock import patch
+    with patch("centromusical.app.aprendizaje.peso", wraps=aprendizaje.peso) as calcular:
+        completar_cola(q, pool, {}, {}, pool[0])
+    if calcular.call_count != len(pool): raise Exception("se recalcularon los pesos al completar la cola")
     if len(q) != 3 or q[0]["r"] == pool[0]["r"]:
         raise Exception("cola incompleta o repetición inmediata")
     if any(a["r"] == b["r"] for a, b in zip(q, q[1:])):
@@ -194,7 +197,7 @@ def mpris():
         with redirect_stdout(estado): ejecutar_comando("status")
         if "Playing" not in estado.getvalue() or "Tono" not in estado.getvalue():
             raise Exception("estado MPRIS incompleto")
-        for action, expected in (("pause", "pause"), ("play", "play"), ("next", "next"), ("previous", "previous")):
+        for action, expected in (("pause", "pause"), ("play", "play"), ("stop", "stop"), ("next", "next"), ("previous", "previous")):
             ejecutar_comando(action)
             fin = time.time() + 2
             while time.time() < fin:
@@ -209,7 +212,7 @@ def mpris():
         ejecutar_comando("seek", .25)
         if servicio.siguiente_comando() != ("seek_frame", 15435):
             raise Exception("no se aplicó Seek por MPRIS")
-        return "estado y controles Play/Pause/Next/Previous/Volume/Seek"
+        return "estado y controles Play/Pause/Stop/Next/Previous/Volume/Seek"
     finally:
         servicio.close()
 t("controles MPRIS", mpris)
@@ -306,6 +309,32 @@ def e2e():
         time.sleep(.25)
         ejecutar_comando("seek", 1)
         time.sleep(.25)
+        ejecutar_comando("stop")
+        fin = time.time() + 3
+        while time.time() < fin:
+            estado = io.StringIO()
+            with redirect_stdout(estado): ejecutar_comando("status")
+            if "Stopped" in estado.getvalue():
+                break
+            time.sleep(.05)
+        else: raise Exception("MPRIS no detuvo la reproducción")
+        import asyncio
+        from dbus_next import BusType
+        from dbus_next.aio import MessageBus
+        async def posicion_mpris():
+            bus = await MessageBus(bus_type=BusType.SESSION).connect()
+            try:
+                intro = await bus.introspect("org.mpris.MediaPlayer2.mscflnx", "/org/mpris/MediaPlayer2")
+                proxy = bus.get_proxy_object("org.mpris.MediaPlayer2.mscflnx", "/org/mpris/MediaPlayer2", intro)
+                return await proxy.get_interface("org.mpris.MediaPlayer2.Player").get_position()
+            finally:
+                bus.disconnect()
+        fin = time.time() + 3
+        while time.time() < fin:
+            if asyncio.run(posicion_mpris()) <= 100_000:
+                break
+            time.sleep(.05)
+        else: raise Exception("MPRIS Stop no reinició la posición")
         ejecutar_comando("next")
         esp("Siguientes:")
     env_("a"); esp("nombre nuevo"); env_("Fav\n"); esp("n siguiente")   # añadir a lista

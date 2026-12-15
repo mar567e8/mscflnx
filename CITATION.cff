@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usas este software, cítalo así."
 title: "Centro Musical"
 type: software
-version: 0.1.0
+version: 0.2.0-beta.2
 date-released: 2026-12-15
 license: GPL-3.0
 authors:

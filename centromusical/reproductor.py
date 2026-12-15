@@ -104,7 +104,10 @@ def reproducir(
         if comando == "previous":
             motivo = "anterior"; break
         if comando in ("pause", "toggle", "play", "stop"):
-            if comando == "toggle":
+            if comando == "stop":
+                st["p"] = True
+                st["seek_frame"] = 0
+            elif comando == "toggle":
                 st["p"] = not st["p"]
             else:
                 st["p"] = comando != "play"

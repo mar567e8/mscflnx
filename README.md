@@ -14,7 +14,7 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 
 **Español** · [English](README.en.md)
 
-**Beta de prueba:** [descargar el código fuente v0.2.0-beta.1 (.zip)](https://github.com/mar567e8/mscflnx/archive/refs/tags/v0.2.0-beta.1.zip). Extrae el ZIP, entra en la carpeta y ejecuta `./tools/bootstrap.sh`; después inicia con `./musica.sh ~/Música`.
+**Beta de prueba:** [v0.2.0-beta.2 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Descarga el paquete `x86_64` o `aarch64` según tu equipo, descomprímelo y ejecuta `./musica.sh ~/Música` desde la carpeta extraída. El ZIP del código fuente requiere preparar el entorno con `./tools/bootstrap.sh`.
 
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).
@@ -119,7 +119,7 @@ La pantalla modular viene activada por defecto. Los ajustes se guardan en `datos
 ./musica.sh mpris volume 0.5                # establecer el volumen al 50 %
 ./musica.sh mpris seek 30                   # avanzar 30 segundos (-10 retrocede)
 ```
-Aunque ocultes las teclas secundarias, `p` (pausa) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio. También puedes usar `./musica.sh mpris volume 0.5` para fijar el volumen al 50 % o `./musica.sh mpris seek 30` para avanzar 30 segundos (`-10` retrocede). Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
+Aunque ocultes las teclas secundarias, `p` (pausa) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|stop|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio; `stop` pausa y reinicia la canción al principio. También puedes usar `./musica.sh mpris volume 0.5` para fijar el volumen al 50 % o `./musica.sh mpris seek 30` para avanzar 30 segundos (`-10` retrocede). Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
 
 ## 🩺 Si algo falla
 | Problema | Solución |

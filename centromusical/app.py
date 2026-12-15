@@ -20,7 +20,7 @@ def _comando_modulos(args):
             valor = args[2]
         else:
             if len(args) > 2:
-                sys.exit("Uso: musica mpris [status|play|pause|toggle|next|previous]")
+                sys.exit("Uso: musica mpris [status|play|pause|toggle|stop|next|previous|volume 0-1|seek segundos]")
             valor = None
         from .mpris import ejecutar_comando
         try:
@@ -57,10 +57,18 @@ def _comando_modulos(args):
 
 
 def completar_cola(cola, pool, H, U, anterior=None):
+    if len(cola) >= 3 or not pool:
+        return
+    puntuaciones = [(x, aprendizaje.peso(x, H, U)) for x in pool]
     while len(cola) < 3 and pool:
         previa = cola[-1] if cola else anterior
-        opciones = [x for x in pool if x["r"] != previa["r"]] if previa and len(pool) > 1 else pool
-        x = random.choices(opciones, [aprendizaje.peso(i, H, U) for i in opciones])[0]
+        opciones = (
+            [(x, peso) for x, peso in puntuaciones if x["r"] != previa["r"]]
+            if previa and len(pool) > 1
+            else puntuaciones
+        )
+        canciones, pesos = zip(*opciones)
+        x = random.choices(canciones, weights=pesos)[0]
         cola.append(x)
 
 
