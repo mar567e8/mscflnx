@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # Centro Musical (Linux, terminal). Colócalo en la carpeta "musica/" junto a "datos/".
-# datos/ = tus mp3 (en subcarpetas si quieres) + zips del historial de Spotify.
+# Uso: ./musica.sh [RUTA_MUSICA] [-s SPOTIFY_ZIP_O_CARPETA] [-r]
+# datos/ (interna, se crea sola) guarda el índice de tus canciones, el aprendizaje y la última ruta.
 # Ejecuta ./musica.sh (trae su propio Python y librerías; no instala nada).
 # Teclas: n siguiente | p pausa | m menú | q salir   (salir NO penaliza)
-import os, sys, io, json, math, time, zipfile, random, select, termios, tty, collections
+import argparse, os, sys, io, json, math, time, zipfile, random, select, termios, tty, collections
 from pathlib import Path
 from mutagen import File
 from mutagen.id3 import ID3
@@ -13,28 +14,45 @@ import miniaudio
 B = Path(__file__).resolve().parent
 D = B / "datos"
 DB = D / "aprendizaje.json"
+IDX = D / "indice.json"
+CFG = D / "config.json"
+EXT = (".mp3", ".flac", ".ogg", ".wav")
 W, H_PX = 28, 50  # portada 28 cols x 25 filas
 
 
 def key(a, t): return a.lower() + "|" + t.lower()
 
 
-def biblioteca():
-    L = []
-    for p in sorted(D.rglob("*")):
-        if p.suffix.lower() not in (".mp3", ".flac", ".ogg", ".wav"): continue
-        try:
-            t = File(p, easy=True) or {}
-            g = lambda k: (t.get(k) or [""])[0]
-            L.append(dict(p=p, t=g("title") or p.stem, a=g("artist") or "?", g=g("genre") or "?"))
-        except Exception:
-            L.append(dict(p=p, t=p.stem, a="?", g="?"))
+def jload(p):
+    try: return json.loads(p.read_text())
+    except Exception: return {}
+
+
+def biblioteca(root, forzar):
+    old = jload(IDX)
+    old = old.get("f", {}) if old.get("root") == str(root) and not forzar else {}
+    nuevo, L = {}, []
+    for p in sorted(root.rglob("*")):
+        if p.suffix.lower() not in EXT: continue
+        rel, st = str(p.relative_to(root)), p.stat()
+        e = old.get(rel)
+        if not e or e["m"] != st.st_mtime or e["s"] != st.st_size:
+            try:
+                t = File(p, easy=True) or {}
+                g = lambda k: (t.get(k) or [""])[0]
+                e = dict(t=g("title") or p.stem, a=g("artist") or "?", g=g("genre") or "?")
+            except Exception:
+                e = dict(t=p.stem, a="?", g="?")
+            e.update(m=st.st_mtime, s=st.st_size)
+        nuevo[rel] = e
+        L.append(dict(p=p, t=e["t"], a=e["a"], g=e["g"]))
+    IDX.write_text(json.dumps({"root": str(root), "f": nuevo}))
     return L
 
 
-def historial():
+def historial(ruta):
     s = collections.Counter()
-    for z in D.glob("*.zip"):
+    for z in ([ruta] if ruta.is_file() else sorted(ruta.glob("*.zip"))):
         with zipfile.ZipFile(z) as f:
             for n in f.namelist():
                 if n.endswith(".json") and "Streaming" in n:
@@ -49,16 +67,12 @@ def historial():
     return dict(s)
 
 
-def cargar(reparse):
-    try:
-        d = json.loads(DB.read_text())
-    except Exception:
-        d = {}
-    if reparse or "h" not in d:
+def cargar(spotify):
+    d = jload(DB)
+    if spotify:
         print("Leyendo historial de Spotify...")
-        d["h"] = historial()
-    d.setdefault("u", {})
-    return d["h"], d["u"]
+        d["h"] = historial(Path(spotify).expanduser())
+    return d.get("h", {}), d.get("u", {})
 
 
 def guardar(H, U):
@@ -161,10 +175,20 @@ def menu(L, H, U):
 
 
 def main():
-    L = biblioteca()
-    if not L:
-        sys.exit(f"No hay mp3 en {D}")
-    H, U = cargar("-r" in sys.argv)
+    ap = argparse.ArgumentParser(description="Centro Musical")
+    ap.add_argument("ruta", nargs="?", help="carpeta de música (absoluta o relativa); se recuerda")
+    ap.add_argument("-s", "--spotify", help="zip o carpeta con zips del historial de Spotify (sustituye al anterior)")
+    ap.add_argument("-r", "--rescan", action="store_true", help="releer las etiquetas de todos los archivos")
+    ar = ap.parse_args()
+    D.mkdir(exist_ok=True)
+    ruta = ar.ruta or jload(CFG).get("ruta")
+    if not ruta: sys.exit("Indica la carpeta de música: ./musica.sh RUTA")
+    root = Path(ruta).expanduser().resolve()
+    if not root.is_dir(): sys.exit(f"No existe la carpeta: {root}")
+    CFG.write_text(json.dumps({"ruta": str(root)}))
+    L = biblioteca(root, ar.rescan)
+    if not L: sys.exit(f"No hay música en {root}")
+    H, U = cargar(ar.spotify)
     pool, ult = L, None
     old = termios.tcgetattr(0)
     try:
