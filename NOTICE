@@ -1,7 +1,11 @@
 Centro Musical
 Copyright (c) 2026 Marco Acebes Luna
 
-Este proyecto es de código abierto (licencia MIT, ver LICENSE).
+Este proyecto es software libre bajo la Licencia Pública General GNU,
+versión 3 (GPL-3.0), ver LICENSE.
+
 Si lo usas, lo modificas o lo redistribuyes, conserva este aviso y el
-de copyright de LICENSE, y mantén la mención a su autor original.
+aviso de copyright, mantén la mención a su autor original y distribuye
+las modificaciones bajo GPL-3.0.
+
 Licencias de librerías de terceros: THIRD_PARTY_LICENSES.md

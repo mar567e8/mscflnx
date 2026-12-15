@@ -17,10 +17,10 @@
 - Un módulo, una responsabilidad (mira la tabla del README).
 - Ajustes y valores mágicos en `config.py`.
 - Nombres y mensajes en español (el código acepta inglés en comentarios y PR).
-- Sin dependencias nuevas salvo que haya un buen motivo y su licencia sea permisiva (MIT, BSD, Apache…).
+- Sin dependencias nuevas salvo que haya un buen motivo y su licencia sea compatible con GPL-3.0 (MIT, BSD, Apache…).
 
 ## Convivencia
 Sé amable y paciente, sobre todo con quien empieza. No se toleran insultos ni acoso. Las personas mantenedoras pueden moderar o cerrar conversaciones.
 
 ## Licencia de las contribuciones
-Al contribuir aceptas que tu aportación se publique bajo la licencia MIT del proyecto.
+Al contribuir aceptas que tu aportación se publique bajo la licencia GPL-3.0 del proyecto.

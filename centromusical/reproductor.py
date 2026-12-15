@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Marco Acebes Luna
 """Pantalla de reproducción: portada, teclas (siguiente, pausa, añadir, biblioteca, salir)."""
 import sys

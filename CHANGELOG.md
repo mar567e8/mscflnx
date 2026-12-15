@@ -12,3 +12,4 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Avisos de autoría (SPDX en cada módulo, `NOTICE`, `AUTHORS`, `CITATION.cff`) y `tools/empaquetar.sh` con licencias de terceros.
 ### Cambiado
 - Etiquetas con `tinytag` (MIT) en lugar de `mutagen` (GPL) para facilitar la redistribución.
+- Licencia cambiada de MIT a GPL-3.0.

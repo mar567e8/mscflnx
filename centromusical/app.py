@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Marco Acebes Luna
 """Punto de entrada: argumentos, carga de datos y bucle principal."""
 import sys

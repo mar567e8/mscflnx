@@ -4,7 +4,7 @@ title: "Centro Musical"
 type: software
 version: 0.1.0
 date-released: 2026-12-15
-license: MIT
+license: GPL-3.0
 authors:
   - family-names: "Acebes Luna"
     given-names: "Marco"

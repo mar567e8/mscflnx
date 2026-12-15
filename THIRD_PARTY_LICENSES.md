@@ -9,6 +9,6 @@ Este repositorio **no incluye** estas piezas: `tools/bootstrap.sh` las descarga 
 | miniaudio (Python) y la librería miniaudio de C | MIT / dominio público |
 | cffi, pycparser (las usa miniaudio) | MIT / BSD |
 
-Todas son permisivas y compatibles con la licencia MIT de este proyecto.
+Todas son permisivas y compatibles con la licencia GPL-3.0 de este proyecto.
 
 `./tools/empaquetar.sh` crea un paquete con todo dentro e incluye en `LICENSES/` el texto de cada licencia, como exigen estas licencias.

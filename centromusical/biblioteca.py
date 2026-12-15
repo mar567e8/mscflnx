@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Marco Acebes Luna
 """Escanea la carpeta de música y mantiene un índice (caché) de etiquetas."""
 from tinytag import TinyTag

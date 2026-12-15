@@ -49,4 +49,4 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 2. `git tag -a v0.2.0 -m "v0.2.0" && git push --tags`.
 
 ## Dependencias y licencias
-Solo librerías con licencia permisiva (MIT/BSD/Apache). Anótalas en `THIRD_PARTY_LICENSES.md` y `requirements.txt`.
+Solo librerías con licencia compatible con GPL-3.0 (por ejemplo MIT/BSD/Apache). Anótalas en `THIRD_PARTY_LICENSES.md` y `requirements.txt`.

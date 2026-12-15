@@ -122,8 +122,8 @@ Cada archivo del paquete `centromusical/` hace una sola cosa:
 Si te sirve y quieres ayudar a que siga creciendo, puedes colaborar con una donación (botón **Sponsor** del repositorio). Dar una estrella ⭐ o compartirlo también ayuda mucho.
 
 ## ✍️ Autoría y licencia
-Creado por **Marco Acebes Luna**. Es de código abierto (MIT): puedes usarlo, modificarlo y compartirlo, **conservando el aviso de autoría** (`LICENSE` y `NOTICE`). Para citarlo: `CITATION.cff`.
+Creado por **Marco Acebes Luna**. Es software libre bajo **GPL-3.0**: puedes usarlo, modificarlo y compartirlo, siempre que conserves la autoría y distribuyas las modificaciones bajo la misma licencia (`LICENSE` y `NOTICE`). Para citarlo: `CITATION.cff`.
 
 Para repartir un paquete con todo dentro: `./tools/empaquetar.sh` (incluye las licencias de terceros).
 
-[MIT](LICENSE) © 2026 Marco Acebes Luna. Librerías de terceros en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+[GPL-3.0](LICENSE) © 2026 Marco Acebes Luna. Librerías de terceros en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
