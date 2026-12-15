@@ -13,11 +13,18 @@ def _comando_modulos(args):
     if not args or args[0] not in ("modulos", "modo", "modulo", "mpris"):
         return False
     if args[0] == "mpris":
-        if len(args) > 2:
-            sys.exit("Uso: musica mpris [status|play|pause|toggle|next|previous]")
+        accion = args[1] if len(args) > 1 else "status"
+        if accion in ("volume", "seek"):
+            if len(args) != 3:
+                sys.exit("Uso: musica mpris volume 0-1 | musica mpris seek segundos")
+            valor = args[2]
+        else:
+            if len(args) > 2:
+                sys.exit("Uso: musica mpris [status|play|pause|toggle|next|previous]")
+            valor = None
         from .mpris import ejecutar_comando
         try:
-            ejecutar_comando(args[1] if len(args) == 2 else "status")
+            ejecutar_comando(accion, valor)
         except (RuntimeError, ValueError) as e:
             sys.exit(str(e))
         return True

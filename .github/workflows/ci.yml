@@ -11,6 +11,6 @@ jobs:
       - name: Preparar entorno portátil
         run: ARCHS=$(uname -m) ./tools/bootstrap.sh
       - name: Verificar
-        run: ./tools/verificar.sh
+        run: dbus-run-session -- ./tools/verificar.sh
         env:
           CI: "true"

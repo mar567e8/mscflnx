@@ -4,12 +4,37 @@
 import sys
 import time
 import select
-from . import config as C, audio, aprendizaje, portada, terminal, menus
+from . import config as C, audio, aprendizaje, biblioteca, portada, terminal, menus
 
 
 def _resumen(x):
     texto = f"{x['a']} - {x['t']}"
     return texto if len(texto) <= 18 else texto[:17] + "…"
+
+
+def _tiempo(segundos):
+    segundos = max(0, int(segundos))
+    horas, resto = divmod(segundos, 3600)
+    minutos, segundos = divmod(resto, 60)
+    return f"{horas}:{minutos:02}:{segundos:02}" if horas else f"{minutos}:{segundos:02}"
+
+
+def _progreso(x, frames):
+    transcurrido = frames / C.FRECUENCIA
+    duracion = float(x.get("d") or 0)
+    if duracion > 0:
+        proporcion = min(1.0, transcurrido / duracion)
+        ancho = 12
+        llenos = int(proporcion * ancho)
+        barra = "#" * llenos + "-" * (ancho - llenos)
+        return f"{_tiempo(transcurrido)}/{_tiempo(duracion)} [{barra}]"
+    return f"{_tiempo(transcurrido)}/--:--"
+
+
+def _actualizar_progreso(x, frames):
+    linea = f" {_progreso(x, frames)}"
+    sys.stdout.write(f"\x1b[s\x1b[1A\r{linea}\x1b[K\x1b[u")
+    sys.stdout.flush()
 
 
 def pintar(x, siguientes=(), recientes=(), preferencias=None, aviso_mpris=None):
@@ -33,6 +58,7 @@ def pintar(x, siguientes=(), recientes=(), preferencias=None, aviso_mpris=None):
             f"{T['biblioteca']} biblioteca",
         ]
     print("\n " + " | ".join(controles))
+    print(f" {_progreso(x, 0)}")
 
 
 def reproducir(
@@ -41,8 +67,10 @@ def reproducir(
     """Reproduce x. Devuelve 'fin' | 'siguiente' | 'biblioteca' | 'salir'."""
     T = C.TECLAS
     preferencias = preferencias or {"modo": "modular", "modulos": {}}
+    biblioteca.duracion(x)
     pintar(x, siguientes, recientes, preferencias, aviso_mpris)
-    st = {"p": False, "fin": False, "fr": 0}
+    volumen = mpris.estado()["volume"] if mpris else 1.0
+    st = {"p": False, "fin": False, "fr": 0, "vol": volumen}
     try:
         preparado = cache.obtener(x["p"])
         cache.priorizar(siguientes)
@@ -54,8 +82,23 @@ def reproducir(
     except Exception as e:
         print("\nError de audio:", e); time.sleep(2); return "salir"
     motivo = "fin"
+    ultimo_progreso = 0.0
     while not st["fin"]:
+        error_busqueda = st.pop("seek_error", None)
+        if error_busqueda:
+            print(f"\nNo se pudo cambiar la posición: {error_busqueda}", file=sys.stderr)
+        ahora = time.monotonic()
+        if ahora - ultimo_progreso >= 1:
+            _actualizar_progreso(x, st["fr"])
+            ultimo_progreso = ahora
         comando = mpris.siguiente_comando() if mpris else None
+        if isinstance(comando, tuple):
+            accion, valor = comando
+            if accion == "volume":
+                st["vol"] = valor
+            elif accion == "seek_frame":
+                st["seek_frame"] = valor
+            continue
         if comando == "next":
             motivo = "siguiente"; break
         if comando == "previous":

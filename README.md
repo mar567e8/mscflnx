@@ -23,14 +23,14 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 - **Listas propias** (tecla `a` para añadir lo que suena).
 - **Cola y caché ligera**: prepara un fragmento corto de las 3 canciones siguientes, conserva el inicio de las 3 últimas de la sesión para repetirlas más rápido, mantiene abierto el dispositivo de audio entre canciones y muestra ambas listas. No carga canciones completas en memoria.
 - **Interfaz por módulos**: elige el modo modular o una pantalla simple, y muestra u oculta por separado la ayuda de teclas, la cola y las canciones recientes.
-- **Controles de escritorio (MPRIS)**: aparece en los controles multimedia de escritorios Linux y clientes como Waybar; permite pausar, continuar y cambiar de canción. No necesita una ventana gráfica y funciona en Hyprland si hay una sesión D-Bus.
+- **Controles de escritorio (MPRIS)**: aparece en los controles multimedia de escritorios Linux y clientes como Waybar; permite pausar, continuar, cambiar de canción, buscar y ajustar el volumen. La pantalla muestra el progreso y la duración. No necesita una ventana gráfica y funciona en Hyprland si hay una sesión D-Bus.
 - **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). CachyOS y otras distros basadas en Arch son compatibles; la CI automatizada comprueba Ubuntu en ambas arquitecturas. Alpine/musl no está soportado.
 - **También funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
 
 ## 🚀 Guía rápida para novatos
 No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (en la mayoría de escritorios se abre con `Ctrl+Alt+T`, o buscando "Terminal" en el menú).
 
-**Necesitas:** un Linux, conexión a internet **solo la primera vez**, y música en una carpeta.
+**Necesitas:** Linux, `curl`, `tar`, Python 3 con `pip`, conexión a internet **solo para la primera preparación**, y música en una carpeta.
 
 **Herramientas para instalar:** en Debian/Ubuntu:
 ```sh
@@ -55,9 +55,13 @@ cd mscflnx
 ```
 (Si no tienes `git`, en la página del repositorio pulsa **Code → Download ZIP**, descomprime y entra en la carpeta con `cd`.)
 
-**2. Prepara el entorno (una sola vez)** — descarga Python y las librerías dentro de la carpeta, sin tocar tu sistema:
+**2. Prepara el entorno (una sola vez)** — descarga Python y las librerías de la arquitectura actual dentro de la carpeta, sin tocar tu Python del sistema:
 ```
 ./tools/bootstrap.sh
+```
+Si falta alguna herramienta, el script te indicará cuál instalar. Para preparar un paquete universal que incluya x86_64 y ARM64:
+```
+ARCHS="x86_64 aarch64" ./tools/bootstrap.sh
 ```
 
 **3. Comprueba que todo funciona**
@@ -112,8 +116,10 @@ La pantalla modular viene activada por defecto. Los ajustes se guardan en `datos
 ./musica.sh modulo teclas ocultar           # ocultar atajos secundarios
 ./musica.sh modulo mpris ocultar            # desactivar controles de escritorio
 ./musica.sh modulo cola mostrar             # volver a mostrar un módulo
+./musica.sh mpris volume 0.5                # establecer el volumen al 50 %
+./musica.sh mpris seek 30                   # avanzar 30 segundos (-10 retrocede)
 ```
-Aunque ocultes las teclas secundarias, `p` (pausa) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio. Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
+Aunque ocultes las teclas secundarias, `p` (pausa) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio. También puedes usar `./musica.sh mpris volume 0.5` para fijar el volumen al 50 % o `./musica.sh mpris seek 30` para avanzar 30 segundos (`-10` retrocede). Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
 
 ## 🩺 Si algo falla
 | Problema | Solución |
@@ -137,15 +143,15 @@ Cada archivo del paquete `centromusical/` hace una sola cosa:
 | `config.py` | Rutas, teclas, umbrales, portada, formatos. **Empieza por aquí** |
 | `aprendizaje.py` | Puntuaciones y `peso()`: cómo se elige la siguiente canción |
 | `spotify.py` | Importa el historial de Spotify |
-| `biblioteca.py` | Escanea la música y cachea etiquetas |
+| `biblioteca.py` | Escanea la música, cachea etiquetas y obtiene la duración al reproducir |
 | `almacen.py` | Lee y escribe los JSON de `datos/` |
 | `listas.py` | Operaciones sobre listas |
 | `portada.py` | Portada ASCII a color |
-| `audio.py` | Flujo con pausa, dispositivo real y dispositivo nulo |
+| `audio.py` | Flujo PCM, volumen, búsqueda, caché y salida de audio |
 | `terminal.py` | Teclas sueltas vs. modo normal |
 | `menus.py` | Menús de biblioteca, búsqueda, listas y estadísticas |
-| `reproductor.py` | Pantalla de reproducción y teclas |
-| `mpris.py` | Controles multimedia MPRIS de escritorio |
+| `reproductor.py` | Pantalla, progreso, teclas y conexión con MPRIS |
+| `mpris.py` | Controles MPRIS de escritorio: transporte, volumen y búsqueda |
 | `app.py` | Argumentos y bucle principal |
 
 ## 🛠️ Personalízalo
@@ -156,12 +162,9 @@ Cada archivo del paquete `centromusical/` hace una sola cosa:
 ## 🤝 Contribuir
 ¡Toda ayuda cuenta, también la de quien empieza! Lee [CONTRIBUTING.md](CONTRIBUTING.md). Antes de enviar cambios ejecuta `./tools/verificar.sh`. Ideas en marcha: versión para ESP32, más formatos, temas de color, traducciones.
 
-## 💖 Apoyar el proyecto
-Si te sirve y quieres ayudar a que siga creciendo, puedes colaborar con una donación (botón **Sponsor** del repositorio). Dar una estrella ⭐ o compartirlo también ayuda mucho.
-
 ## ✍️ Autoría y licencia
 Creado por **Marco Acebes Luna**. Es software libre bajo **GPL-3.0**: puedes usarlo, modificarlo y compartirlo, siempre que conserves la autoría y distribuyas las modificaciones bajo la misma licencia (`LICENSE` y `NOTICE`). Para citarlo: `CITATION.cff`.
 
-Para repartir un paquete con todo dentro: `./tools/empaquetar.sh` (incluye las licencias de terceros).
+Para crear un paquete portátil de tu arquitectura: `./tools/empaquetar.sh`. El archivo se guarda en `dist/` con el sufijo `-x86_64` o `-aarch64` e incluye las licencias de terceros. Para un paquete universal, prepara ambas arquitecturas y ejecuta `ARCHS="x86_64 aarch64" ./tools/empaquetar.sh`.
 
 [GPL-3.0](LICENSE) © 2026 Marco Acebes Luna. Librerías de terceros en [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

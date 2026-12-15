@@ -3,9 +3,15 @@ Para quien quiera tocar el código. Si nunca has contribuido a un proyecto, empi
 
 ## Preparar el entorno
 ```
-./tools/bootstrap.sh              # (con ARCHS=$(uname -m) descarga solo tu arquitectura)
+./tools/bootstrap.sh              # detecta y prepara la arquitectura local
 ./tools/verificar.sh              # debe decir TODO CORRECTO
 ```
+Para preparar ambos runtimes y crear un paquete universal:
+```
+ARCHS="x86_64 aarch64" ./tools/bootstrap.sh
+ARCHS="x86_64 aarch64" ./tools/empaquetar.sh
+```
+`./tools/empaquetar.sh` sin `ARCHS` crea un paquete solo para la arquitectura local; los archivos se guardan en `dist/` e incluyen las licencias de terceros.
 Para probar sin altavoces: `MUSICA_SIN_AUDIO=1 ./musica.sh carpeta`. Para no mezclar con tus datos: `MUSICA_DATOS=/tmp/prueba ./musica.sh carpeta`.
 
 ## Cómo fluye el programa
@@ -18,7 +24,7 @@ app.main()
      ├─ reproductor.reproducir() → audio.flujo() + teclas
      └─ si pulsas «b» → menus.biblioteca() (terminal en modo normal)
 ```
-Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` artista, `g` género.
+Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` artista, `g` género. Al empezar a reproducirla, `biblioteca.duracion()` calcula su duración bajo demanda; el reproductor usa los frames PCM para mostrar progreso y sincronizar la posición MPRIS.
 
 ## Recetas
 **Cambiar una tecla** → `config.TECLAS`.
@@ -42,7 +48,7 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 `indice.json` (etiquetas), `aprendizaje.json` (historial y uso), `listas.json` (listas), `config.json` (última carpeta). Son JSON: se pueden editar a mano.
 
 ## Pruebas
-`./tools/verificar.sh` comprueba entorno, librerías, audio, índice, etiquetas ID3 y portada de un mp3 de prueba, listas y **toda la aplicación con teclado simulado**. Si añades una función, añade su comprobación allí.
+`./tools/verificar.sh` comprueba entorno, librerías, audio y búsqueda, volumen, caché, índice y duración, preferencias de módulos, controles MPRIS, etiquetas ID3, listas y **toda la aplicación con teclado simulado**. En Linux con D-Bus, `dbus-run-session -- env CI=true ./tools/verificar.sh` también ejecuta la integración MPRIS. Si añades una función, añade su comprobación allí.
 
 ## Publicar una versión
 1. Actualiza `CHANGELOG.md` y `__version__` en `centromusical/__init__.py`.

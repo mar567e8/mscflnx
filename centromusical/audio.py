@@ -4,6 +4,7 @@
 import os
 import time
 import threading
+from array import array
 from collections import OrderedDict
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from dataclasses import dataclass
@@ -140,6 +141,22 @@ def flujo(path, st, preparado=None):
     buffer = preparado.buffer
     n = yield b""
     while True:
+        seek_frame = st.pop("seek_frame", None)
+        if seek_frame is not None:
+            try:
+                nuevo_decoder = miniaudio.stream_file(
+                    str(path), frames_to_read=_FRAMES_PREPARADOS, seek_frame=seek_frame
+                )
+                nuevo_buffer = bytearray(next(nuevo_decoder).tobytes())
+            except StopIteration:
+                nuevo_decoder = None
+                nuevo_buffer = bytearray()
+            except Exception as e:
+                st["seek_error"] = str(e)
+            else:
+                decoder, buffer = nuevo_decoder, nuevo_buffer
+                st["fr"] = seek_frame
+                st["fin"] = not bool(buffer or decoder)
         if st["p"] or st["fin"]:
             n = yield b"\0" * (n * _BYTES_POR_FRAME)
             continue
@@ -167,6 +184,13 @@ def flujo(path, st, preparado=None):
         st["fr"] += len(salida) // _BYTES_POR_FRAME
         if len(salida) < requerido:
             salida.extend(b"\0" * (requerido - len(salida)))
+        volumen = max(0.0, min(1.0, st.get("vol", 1.0)))
+        if volumen < 1.0:
+            muestras = array("h")
+            muestras.frombytes(salida)
+            for i, muestra in enumerate(muestras):
+                muestras[i] = int(muestra * volumen)
+            salida = bytearray(muestras.tobytes())
         n = yield bytes(salida)
 
 

@@ -13,14 +13,14 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 - Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
 - Keeps a lightweight queue: it prepares a short audio fragment for the next three tracks, retains the beginnings of the last three tracks in the session for faster replay, keeps the audio device open between songs, and displays both lists. Full songs are never loaded into memory.
 - **Modular interface**: choose a modular or simple screen, and independently show or hide the key hints, upcoming queue, and recently played tracks.
-- **Desktop media controls (MPRIS)**: integrates with Linux desktop media controls and clients such as Waybar to pause, resume, and change tracks. It does not need a graphical window and works in Hyprland when a D-Bus session is available.
+- **Desktop media controls (MPRIS)**: integrates with Linux desktop media controls and clients such as Waybar to pause, resume, change tracks, seek, and adjust volume. The player screen shows track progress and duration. It does not need a graphical window and works in Hyprland when a D-Bus session is available.
 - Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CachyOS and other Arch-based distributions are supported; automated CI currently tests Ubuntu on both architectures. Alpine/musl is not supported.
 - **Works in Hyprland**: this is a terminal application, not a desktop-specific app. Run it in your terminal emulator (for example Kitty, foot, or Alacritty); audio uses the backend configured on your system.
 - Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.
 
 ## Installation and first run
 
-You need a Linux computer, an internet connection for the initial download, and a folder containing music. After setup, the player can work offline.
+You need Linux, `curl`, `tar`, Python 3 with `pip`, an internet connection for the initial setup, and a folder containing music. After setup, the player can work offline.
 
 ### 1. Install the setup tools
 
@@ -62,11 +62,10 @@ If you do not have Git, open the repository on GitHub, choose **Code → Downloa
 ./tools/bootstrap.sh
 ```
 
-This downloads Python and the required libraries into `runtime/` and `libs/` in the project folder. It does not require `sudo` and does not install those libraries into your system Python. By default, it prepares both x86_64 and ARM64 runtimes; to download only one, use:
+This downloads Python and the required libraries for the current architecture into `runtime/` and `libs/`. It does not require `sudo` and does not install those libraries into your system Python. The script checks required tools first and reports missing prerequisites. To create a universal package for both architectures, prepare both:
 
 ```sh
-ARCHS=x86_64 ./tools/bootstrap.sh   # x86_64 computers
-ARCHS=aarch64 ./tools/bootstrap.sh # ARM64 computers, including 64-bit Raspberry Pi
+ARCHS="x86_64 aarch64" ./tools/bootstrap.sh
 ```
 
 You only need to run the bootstrap script again if you remove those folders or want to rebuild the runtime.
@@ -153,9 +152,11 @@ The modular screen is enabled by default. Settings are saved in `datos/preferenc
 ./musica.sh modulo teclas ocultar           # Hide secondary key hints
 ./musica.sh modulo mpris ocultar            # Disable desktop media controls
 ./musica.sh modulo cola mostrar             # Show a module again
+./musica.sh mpris volume 0.5                # Set volume to 50%
+./musica.sh mpris seek 30                   # Seek forward 30 seconds (-10 seeks backward)
 ```
 
-Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|next|previous` commands control a player already running in the same desktop session. Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
+Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|next|previous` commands control a player already running in the same desktop session. Use `./musica.sh mpris volume 0.5` to set the volume to 50%, or `./musica.sh mpris seek 30` to seek forward 30 seconds (`-10` seeks backward). Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
 
 ## Troubleshooting
 
@@ -179,3 +180,5 @@ The code is organised into small modules in `centromusical/`; see the module ove
 ## Authorship and license
 
 Created by **Marco Acebes Luna** and licensed under **GPL-3.0**. You may use, modify, and redistribute it under the license terms; when distributing a modified version, you must also provide it under GPL-3.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Third-party library licenses are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+
+To build a portable package for the current architecture, run `./tools/empaquetar.sh`. It writes an archive to `dist/` with an `-x86_64` or `-aarch64` suffix and includes third-party license texts. To build a universal package, first prepare both architectures, then run `ARCHS="x86_64 aarch64" ./tools/empaquetar.sh`.

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Marco Acebes Luna
 """Escanea la carpeta de música y mantiene un índice (caché) de etiquetas."""
 import sys
+import math
 from tinytag import TinyTag
 from . import config as C, almacen
 
@@ -30,3 +31,16 @@ def escanear(root, forzar=False):
         L.append(dict(p=p, r=rel, t=e["t"], a=e["a"], g=e["g"]))
     almacen.guardar_json(C.IDX, {"root": str(root), "f": nuevo})
     return L
+
+
+def duracion(cancion):
+    """Calcula la duración solo al reproducir la canción, sin ralentizar el escaneo inicial."""
+    if "d" not in cancion:
+        try:
+            valor = TinyTag.get(str(cancion["p"]), tags=False, duration=True).duration
+        except Exception as e:
+            print(f"Advertencia: no se pudo leer la duración de {cancion['p']}: {e}", file=sys.stderr)
+            valor = 0
+        valor = float(valor or 0)
+        cancion["d"] = valor if math.isfinite(valor) and valor > 0 else 0.0
+    return cancion["d"]

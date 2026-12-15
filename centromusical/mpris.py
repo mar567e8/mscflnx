@@ -2,13 +2,14 @@
 # Copyright (c) 2026 Marco Acebes Luna
 """MPRIS service for desktop media controls and a small command-line client."""
 import asyncio
+import math
 import queue
 import threading
 
 from dbus_next import BusType, NameFlag, RequestNameReply, Variant
 from dbus_next.aio import MessageBus
 from dbus_next.constants import PropertyAccess
-from dbus_next.service import ServiceInterface, dbus_property, method
+from dbus_next.service import ServiceInterface, dbus_property, method, signal
 
 
 _NAME = "org.mpris.MediaPlayer2.mscflnx"
@@ -81,14 +82,17 @@ class _PlayerInterface(ServiceInterface):
     def Metadata(self) -> "a{sv}":
         return self.owner.estado()["metadata"]
 
-    @dbus_property(access=PropertyAccess.READ)
+    @dbus_property(access=PropertyAccess.READWRITE)
     def Volume(self) -> "d":
-        return 1.0
+        return self.owner.estado()["volume"]
+
+    @Volume.setter
+    def Volume(self, value: "d"):
+        self.owner.cambiar_volumen(value)
 
     @dbus_property(access=PropertyAccess.READ)
     def Position(self) -> "x":
-        state = self.owner.estado()
-        return int(state["frames"]() * 1_000_000 / 44100) if state["frames"] else 0
+        return self.owner.posicion()
 
     @dbus_property(access=PropertyAccess.READ)
     def MinimumRate(self) -> "d":
@@ -116,7 +120,7 @@ class _PlayerInterface(ServiceInterface):
 
     @dbus_property(access=PropertyAccess.READ)
     def CanSeek(self) -> "b":
-        return False
+        return self.owner.estado()["duration"] > 0
 
     @dbus_property(access=PropertyAccess.READ)
     def CanControl(self) -> "b":
@@ -148,11 +152,19 @@ class _PlayerInterface(ServiceInterface):
 
     @method()
     def Seek(self, offset: "x"):
-        pass
+        position = self.owner.buscar(offset, relativo=True)
+        if position is not None:
+            self.Seeked(position)
 
     @method()
     def SetPosition(self, track_id: "o", position: "x"):
-        pass
+        actual = self.owner.buscar(position, track_id=track_id)
+        if actual is not None:
+            self.Seeked(actual)
+
+    @signal()
+    def Seeked(self, position: "x") -> "x":
+        return position
 
     @method()
     def OpenUri(self, uri: "s"):
@@ -168,6 +180,9 @@ class MprisService:
             "metadata": {},
             "frames": None,
             "can_previous": False,
+            "duration": 0.0,
+            "track_id": "/org/mpris/MediaPlayer2/TrackList/NoTrack",
+            "volume": 1.0,
         }
         self._track_number = 0
         self._ready = threading.Event()
@@ -230,19 +245,46 @@ class MprisService:
     def actualizar_pista(self, cancion, st, can_previous):
         self._track_number += 1
         track_id = f"/org/mpris/MediaPlayer2/track/{self._track_number}"
+        duration = max(0.0, float(cancion.get("d") or 0.0))
         metadata = {
             "mpris:trackid": Variant("o", track_id),
             "xesam:title": Variant("s", cancion["t"]),
             "xesam:artist": Variant("as", [cancion["a"]]),
         }
+        if duration:
+            metadata["mpris:length"] = Variant("x", int(duration * 1_000_000))
         with self._lock:
             self._state.update(
                 status="Playing",
                 metadata=metadata,
                 frames=lambda: st["fr"],
                 can_previous=can_previous,
+                duration=duration,
+                track_id=track_id,
             )
         self._emit({"PlaybackStatus": "Playing", "Metadata": metadata, "CanGoPrevious": can_previous})
+
+    def posicion(self):
+        state = self.estado()
+        return int(state["frames"]() * 1_000_000 / 44100) if state["frames"] else 0
+
+    def buscar(self, position, relativo=False, track_id=None):
+        state = self.estado()
+        if state["duration"] <= 0 or (track_id is not None and track_id != state["track_id"]):
+            return None
+        current = int(state["frames"]() * 1_000_000 / 44100) if state["frames"] else 0
+        target = current + position if relativo else position
+        target = max(0, min(int(state["duration"] * 1_000_000), target))
+        frame = int(target * 44100 / 1_000_000)
+        self._commands.put(("seek_frame", frame))
+        return int(frame * 1_000_000 / 44100)
+
+    def cambiar_volumen(self, volume):
+        volume = max(0.0, min(1.0, float(volume)))
+        with self._lock:
+            self._state["volume"] = volume
+        self._commands.put(("volume", volume))
+        self._emit({"Volume": volume})
 
     def actualizar_estado(self, status):
         with self._lock:
@@ -260,7 +302,7 @@ class MprisService:
             self._thread.join(timeout=2)
 
 
-async def _client_command(action):
+async def _client_command(action, value=None):
     bus = await MessageBus(bus_type=BusType.SESSION).connect()
     try:
         introspection = await bus.introspect(_NAME, _PATH)
@@ -280,6 +322,10 @@ async def _client_command(action):
                 await player.call_pause()
             else:
                 await player.call_play()
+        elif action == "volume":
+            await player.set_volume(value)
+        elif action == "seek":
+            await player.call_seek(int(value * 1_000_000))
         else:
             methods = {
                 "play": player.call_play,
@@ -292,10 +338,19 @@ async def _client_command(action):
         bus.disconnect()
 
 
-def ejecutar_comando(action):
-    if action not in ("status", "play", "pause", "toggle", "next", "previous"):
-        raise ValueError("Uso: musica mpris [status|play|pause|toggle|next|previous]")
+def ejecutar_comando(action, value=None):
+    if action not in ("status", "play", "pause", "toggle", "next", "previous", "volume", "seek"):
+        raise ValueError("Uso: musica mpris [status|play|pause|toggle|next|previous|volume 0-1|seek segundos]")
+    if action in ("volume", "seek"):
+        try:
+            value = float(value)
+        except (TypeError, ValueError) as e:
+            raise ValueError("volume requiere un valor entre 0 y 1; seek requiere segundos.") from e
+        if not math.isfinite(value) or (action == "volume" and not 0 <= value <= 1):
+            raise ValueError("volume debe estar entre 0 y 1 y seek debe ser un número finito.")
+    elif value is not None:
+        raise ValueError("Este comando no admite un valor adicional.")
     try:
-        asyncio.run(_client_command(action))
+        asyncio.run(_client_command(action, value))
     except Exception as e:
         raise RuntimeError(f"No hay un reproductor MPRIS activo en esta sesión: {e}") from e

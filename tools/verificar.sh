@@ -41,6 +41,22 @@ def dec():
     if st["fr"] < 40000: raise Exception("decodificación incompleta")
     return f"{st['fr']} frames"
 t("decodificar audio", dec)
+def volumen_busqueda():
+    st = {"p": False, "fin": False, "fr": 0, "vol": .5}
+    g = audio.flujo(tmp / "m" / "sub" / "tono.wav", st); next(g)
+    try:
+        pcm = g.send(512)
+        esperado = int(6000 * math.sin(1 / 20) * .5)
+        if struct.unpack_from("<h", pcm, 4)[0] != esperado:
+            raise Exception("no se aplicó el volumen")
+        st["seek_frame"] = 22050
+        g.send(512)
+        if st["fr"] != 22562 or "seek_error" in st:
+            raise Exception(f"posición incorrecta tras buscar: {st}")
+        return "volumen PCM y búsqueda por frame"
+    finally:
+        g.close()
+t("audio: volumen y búsqueda", volumen_busqueda)
 def cache_audio():
     cache = audio.CacheAudio()
     p = tmp / "m" / "sub" / "tono.wav"
@@ -98,7 +114,10 @@ C.IDX = tmp / "indice.json"; C.LST = tmp / "listas.json"
 def idx():
     L = biblioteca.escanear(tmp / "m", True)
     if len(L) != 1 or L[0]["r"] != "sub/tono.wav": raise Exception("índice incorrecto")
-    L2 = biblioteca.escanear(tmp / "m", False); return f"{len(L2)} canción, caché ok"
+    if not .99 <= biblioteca.duracion(L[0]) <= 1.01: raise Exception("duración incorrecta")
+    L2 = biblioteca.escanear(tmp / "m", False)
+    if not .99 <= biblioteca.duracion(L2[0]) <= 1.01: raise Exception("duración incorrecta con índice existente")
+    return f"{len(L2)} canción, duración bajo demanda y caché compatible"
 t("índice de música", idx)
 def indice_danado():
     from contextlib import redirect_stderr
@@ -139,7 +158,7 @@ t("preferencias de módulos", preferencias)
 def pantalla_modular():
     from contextlib import redirect_stdout
     import io
-    x = {"p": tmp / "m" / "sub" / "tono.wav", "t": "Tono", "a": "Prueba", "g": "Audio"}
+    x = {"p": tmp / "m" / "sub" / "tono.wav", "t": "Tono", "a": "Prueba", "g": "Audio", "d": 65.5}
     salida = io.StringIO()
     with redirect_stdout(salida):
         reproductor.pintar(x, [x], [x], {
@@ -152,6 +171,8 @@ def pantalla_modular():
         raise Exception("se ocultaron los controles esenciales")
     if "n siguiente" in texto:
         raise Exception("se mostró la ayuda de teclas desactivada")
+    if "0:00/1:05" not in texto or "[------------]" not in texto:
+        raise Exception("no se mostró la duración ni el progreso inicial")
     salida = io.StringIO()
     with redirect_stdout(salida):
         reproductor.pintar(x, [x], [x], {"modo": "simple", "modulos": {}})
@@ -168,7 +189,7 @@ def mpris():
     from centromusical.mpris import MprisService, ejecutar_comando
     servicio = MprisService()
     try:
-        servicio.actualizar_pista({"t": "Tono", "a": "Prueba"}, {"fr": 4410}, True)
+        servicio.actualizar_pista({"t": "Tono", "a": "Prueba", "d": 10}, {"fr": 4410}, True)
         estado = io.StringIO()
         with redirect_stdout(estado): ejecutar_comando("status")
         if "Playing" not in estado.getvalue() or "Tono" not in estado.getvalue():
@@ -182,7 +203,13 @@ def mpris():
                 time.sleep(.01)
             else:
                 raise Exception(f"no se recibió la acción {action}")
-        return "servicio, estado y controles Play/Pause/Next/Previous"
+        ejecutar_comando("volume", .4)
+        if servicio.siguiente_comando() != ("volume", .4) or servicio.estado()["volume"] != .4:
+            raise Exception("no se aplicó Volume por MPRIS")
+        ejecutar_comando("seek", .25)
+        if servicio.siguiente_comando() != ("seek_frame", 15435):
+            raise Exception("no se aplicó Seek por MPRIS")
+        return "estado y controles Play/Pause/Next/Previous/Volume/Seek"
     finally:
         servicio.close()
 t("controles MPRIS", mpris)
@@ -275,6 +302,10 @@ def e2e():
             time.sleep(.05)
         else: raise Exception("MPRIS no pausó la reproducción")
         ejecutar_comando("play")
+        ejecutar_comando("volume", .7)
+        time.sleep(.25)
+        ejecutar_comando("seek", 1)
+        time.sleep(.25)
         ejecutar_comando("next")
         esp("Siguientes:")
     env_("a"); esp("nombre nuevo"); env_("Fav\n"); esp("n siguiente")   # añadir a lista
