@@ -59,7 +59,12 @@ def cargar_aprendizaje(ruta_spotify=None):
 def guardar_aprendizaje(H, U): guardar_json(C.DB, {"h": H, "u": U})
 
 
-def cargar_listas(): return leer_json(C.LST)
+def cargar_listas():
+    listas = leer_json(C.LST)
+    for nombre, canciones in listas.items():
+        if not nombre.strip() or not isinstance(canciones, list) or not all(isinstance(r, str) for r in canciones):
+            raise RuntimeError(f"El archivo de listas {C.LST} tiene un formato no válido.")
+    return listas
 
 
 def guardar_listas(P): guardar_json(C.LST, P)

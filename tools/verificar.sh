@@ -162,6 +162,7 @@ def etiquetas_danadas():
     return "archivo dañado omitido del parser con aviso y fallback"
 t("etiquetas dañadas", etiquetas_danadas)
 def persistencia():
+    import json
     p = tmp / "estado.json"
     if almacen.leer_json(p) != {}: raise Exception("archivo inexistente")
     almacen.guardar_json(p, {"nombre": "Música"})
@@ -172,6 +173,13 @@ def persistencia():
         if str(p) not in str(e): raise Exception("error JSON sin ruta")
     else: raise Exception("JSON corrupto aceptado")
     if p.read_text(encoding="utf-8") != "{": raise Exception("archivo corrupto modificado")
+    C.LST.write_text(json.dumps({"Prueba": "no es una lista"}), encoding="utf-8")
+    try: almacen.cargar_listas()
+    except RuntimeError as e:
+        if str(C.LST) not in str(e): raise Exception("error de listas sin ruta")
+    else: raise Exception("esquema de lista no válido aceptado")
+    if json.loads(C.LST.read_text(encoding="utf-8")) != {"Prueba": "no es una lista"}:
+        raise Exception("el archivo de listas dañado fue alterado")
     return "escritura atómica y corrupción informada sin borrar datos"
 t("persistencia JSON", persistencia)
 def preferencias():

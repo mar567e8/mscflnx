@@ -8,6 +8,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Corregido
 - Las selecciones inválidas en los menús se informan sin alterar listas.
 - El escaneo reconstruye índices con formato incorrecto y avisa cuando un archivo desaparece o sus etiquetas no se pueden leer.
+- Las listas guardadas con una estructura incorrecta se informan antes de abrir el reproductor, sin sobrescribir el archivo.
 
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido
