@@ -1,46 +1,143 @@
 # 🎵 Centro Musical
 
-A **terminal music player for Linux**: simple, portable and cloud-free. It draws the album cover in colour with characters, learns your taste (it can use your Spotify history), has a library and your own playlists, and installs nothing on your system.
+A **music player for the Linux terminal**: simple, portable, and cloud-free. It displays album art using coloured terminal characters, learns your listening preferences (optionally from your Spotify history), and includes a music library and playlists.
 
 [Español](README.md) · **English**
 
 ## Features
-- Plays **mp3, flac, ogg and wav** from any folder you choose (absolute or relative path).
-- **Learns** what you like; optional import of your Spotify streaming history.
-- **Library** (key `b`): search, genres, artists, playlists, stats. **Playlists** (key `a` adds the current song).
-- **Portable & offline**: ships its own Python and libraries. Works on most Linux systems (x86_64 and ARM64, e.g. 64-bit Raspberry Pi).
 
-## Quick start (beginner friendly)
-Open a terminal (usually `Ctrl+Alt+T`) and paste:
+- Plays **MP3, FLAC, OGG, and WAV** files from a folder you choose, including its subfolders.
+- Learns from what you listen to and is less likely to skip songs you enjoy. You can optionally import your Spotify streaming history.
+- Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
+- Runs on most Linux systems with **x86_64** or **ARM64 (aarch64)** processors, including 64-bit Raspberry Pi systems.
+- Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.
+
+## Installation and first run
+
+You need a Linux computer, an internet connection for the initial download, and a folder containing music. After setup, the player can work offline.
+
+### 1. Install the setup tools
+
+The bootstrap script needs `curl`, `tar`, `python3`, and `pip` to download and prepare the portable runtime. Git is only needed to clone the repository. For Debian or Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install git curl tar python3 python3-pip
 ```
-git clone REPOSITORY_URL
-cd musica
-./tools/bootstrap.sh          # once: downloads Python + libraries into this folder
-./tools/verificar.sh --sonido # checks everything (you should hear a short tone)
-./musica.sh ~/Music           # play! The folder is remembered next time
+
+On other distributions, install the equivalent packages with your package manager.
+
+### 2. Download the project
+
+```sh
+git clone https://github.com/mar567e8/mscflnx.git
+cd mscflnx
 ```
-No `git`? Use **Code → Download ZIP** on the repository page.
 
-## Keys
-`n` next · `p` pause · `a` add to playlist · `b` library · `q` quit. In menus type the option number and press Enter (empty Enter = back).
+If you do not have Git, open the repository on GitHub, choose **Code → Download ZIP**, extract the archive, and open a terminal in the extracted project folder.
 
-## Spotify history (optional)
-Request your **Extended streaming history** in Spotify (Account → Privacy), then run `./musica.sh -s path/to/file.zip`. Data never leaves your computer.
+### 3. Download the portable runtime and libraries
+
+```sh
+./tools/bootstrap.sh
+```
+
+This downloads Python and the required libraries into `runtime/` and `libs/` in the project folder. It does not require `sudo` and does not install those libraries into your system Python. By default, it prepares both x86_64 and ARM64 runtimes; to download only one, use:
+
+```sh
+ARCHS=x86_64 ./tools/bootstrap.sh   # x86_64 computers
+ARCHS=aarch64 ./tools/bootstrap.sh # ARM64 computers, including 64-bit Raspberry Pi
+```
+
+You only need to run the bootstrap script again if you remove those folders or want to rebuild the runtime.
+
+### 4. Check the installation
+
+```sh
+./tools/verificar.sh
+```
+
+To also test audio playback (you should hear a short tone), run:
+
+```sh
+./tools/verificar.sh --sonido
+```
+
+### 5. Start listening
+
+Pass the folder containing your music:
+
+```sh
+./musica.sh "$HOME/Music"
+```
+
+For a Spanish-language Linux installation, the folder may instead be:
+
+```sh
+./musica.sh "$HOME/Música"
+```
+
+The player remembers the last music folder, so next time you can simply run `./musica.sh`.
+
+## Playback controls
+
+| Key | Action |
+|---|---|
+| `n` | Next song |
+| `p` | Pause or resume |
+| `a` | Add the current song to a playlist |
+| `b` | Open the library |
+| `q` | Quit without penalizing the current song |
+
+In menus, type the number of an option and press Enter. Pressing Enter by itself goes back.
+
+## Library and playlists
+
+Press `b` to open the library: **1** search, **2** genres, **3** artists, **4** playlists, and **5** statistics.
+
+In the playlists menu, press `n` to create a playlist or enter its number to open it. Inside a playlist, use `p` to play, `+` to add songs, `-2` to remove song number 2, or `x` to delete the playlist.
+
+## Import Spotify history (optional)
+
+Spotify's **Extended streaming history** can help the player learn your preferences from the start:
+
+1. In your Spotify account settings, open **Privacy** and request your extended streaming history. Spotify may take several days to email the archive.
+2. Save the ZIP file and run:
+
+   ```sh
+   ./musica.sh -s /path/to/your/spotify-history.zip
+   ```
+
+   You can also pass a folder containing multiple history ZIP files.
+
+Your Spotify data and listening history stay on your computer, in the `datos/` folder by default.
+
+## Other commands and settings
+
+```sh
+./musica.sh -r                    # Re-read tags for all music files
+MUSICA_SIN_AUDIO=1 ./musica.sh    # Run without an audio device (for testing)
+MUSICA_DATOS=/path ./musica.sh    # Store player data in a different folder
+```
 
 ## Troubleshooting
-- `Permission denied` → `chmod +x musica.sh tools/*.sh`
-- `runtime/... missing` → run `./tools/bootstrap.sh` first
-- `Unsupported architecture` → only x86_64 / ARM64 (use a 64-bit OS on Raspberry Pi)
-- No sound → `./tools/verificar.sh --sonido`; check volume and your audio server (ALSA/PulseAudio/PipeWire)
-- Alpine / very old systems are not supported yet.
 
-## Hack it
-Each module in `centromusical/` does one thing (see the table in the [Spanish README](README.md#-cómo-está-hecho)). Start at `config.py`. Developer guide: [docs/DESARROLLO.md](docs/DESARROLLO.md) (in Spanish; translations welcome!). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). Run `./tools/verificar.sh` before sending changes.
+| Problem | What to try |
+|---|---|
+| `Permission denied` | Run `chmod +x musica.sh tools/*.sh`, then retry. |
+| `runtime/... missing` or `libs/... missing` | Run `./tools/bootstrap.sh` from the project folder. |
+| `Unsupported architecture` | Only x86_64 and ARM64 are supported. On Raspberry Pi, use a 64-bit operating system. |
+| No sound | Run `./tools/verificar.sh --sonido`; check your volume and audio output (ALSA, PulseAudio, or PipeWire). |
+| No music found | Check the folder path. The player searches for MP3, FLAC, OGG, and WAV files, including in subfolders. |
+| Colours or album art look wrong | Try a modern terminal such as GNOME Terminal, Konsole, Kitty, or Alacritty. |
+| Alpine Linux or a very old Linux distribution | Not currently supported; the portable runtime requires a compatible glibc-based Linux system. |
 
-## Support
-If it is useful to you, a donation (repository **Sponsor** button), a ⭐ or sharing it helps it grow.
+Still having trouble? Open a GitHub issue and include the output of `./tools/verificar.sh`.
 
-## Authorship & license
-Created by **Marco Acebes Luna**. Licensed under **GPL-3.0**: use, modify and share it while keeping copyright notices and distributing derivative works under the same license (`LICENSE` and `NOTICE`). To cite it: `CITATION.cff`. To ship a self-contained bundle: `./tools/empaquetar.sh` (includes third-party licenses).
+## Development and contributions
 
-[GPL-3.0](LICENSE) © 2026 Marco Acebes Luna. Third-party libraries: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The code is organised into small modules in `centromusical/`; see the module overview in the [Spanish README](README.md#-cómo-está-hecho). The development guide is currently in Spanish at [`docs/DESARROLLO.md`](docs/DESARROLLO.md). Contributions are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md) and run `./tools/verificar.sh` before submitting a change.
+
+## Authorship and license
+
+Created by **Marco Acebes Luna** and licensed under **GPL-3.0**. You may use, modify, and redistribute it under the license terms; when distributing a modified version, you must also provide it under GPL-3.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Third-party library licenses are listed in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).

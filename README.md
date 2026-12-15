@@ -28,8 +28,8 @@ No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (
 
 **1. Descarga el proyecto**
 ```
-git clone URL_DE_ESTE_REPOSITORIO
-cd musica
+git clone https://github.com/mar567e8/mscflnx.git
+cd mscflnx
 ```
 (Si no tienes `git`, en la página del repositorio pulsa **Code → Download ZIP**, descomprime y entra en la carpeta con `cd`.)
 
