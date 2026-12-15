@@ -4,12 +4,16 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 
 [Español](README.md) · **English**
 
+**Test beta:** [download v0.2.0-beta.1](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.1). Download `musica-0.2.0-beta.1.tar.gz`, extract it, and run `./musica.sh ~/Music`.
+
 ## Features
 
 - Plays **MP3, FLAC, OGG, and WAV** files from a folder you choose, including its subfolders.
 - Learns from what you listen to and is less likely to skip songs you enjoy. You can optionally import your Spotify streaming history.
 - Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
 - Keeps a lightweight queue: it prepares a short audio fragment for the next three tracks, retains the beginnings of the last three tracks in the session for faster replay, keeps the audio device open between songs, and displays both lists. Full songs are never loaded into memory.
+- **Modular interface**: choose a modular or simple screen, and independently show or hide the key hints, upcoming queue, and recently played tracks.
+- **Desktop media controls (MPRIS)**: integrates with Linux desktop media controls and clients such as Waybar to pause, resume, and change tracks. It does not need a graphical window and works in Hyprland when a D-Bus session is available.
 - Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CachyOS and other Arch-based distributions are supported; automated CI currently tests Ubuntu on both architectures. Alpine/musl is not supported.
 - **Works in Hyprland**: this is a terminal application, not a desktop-specific app. Run it in your terminal emulator (for example Kitty, foot, or Alacritty); audio uses the backend configured on your system.
 - Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.
@@ -135,6 +139,23 @@ Your Spotify data and listening history stay on your computer, in the `datos/` f
 MUSICA_SIN_AUDIO=1 ./musica.sh    # Run without an audio device (for testing)
 MUSICA_DATOS=/path ./musica.sh    # Store player data in a different folder
 ```
+
+### Modules and desktop controls
+
+The modular screen is enabled by default. Settings are saved in `datos/preferencias.json`:
+
+```sh
+./musica.sh modulos                         # Show mode and module settings
+./musica.sh modo simple                     # Show only essential controls
+./musica.sh modo modular                    # Restore the modular screen
+./musica.sh modulo cola ocultar             # Hide the upcoming queue
+./musica.sh modulo recientes ocultar        # Hide recently played tracks
+./musica.sh modulo teclas ocultar           # Hide secondary key hints
+./musica.sh modulo mpris ocultar            # Disable desktop media controls
+./musica.sh modulo cola mostrar             # Show a module again
+```
+
+Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|next|previous` commands control a player already running in the same desktop session. Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
 
 ## Troubleshooting
 

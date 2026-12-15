@@ -24,7 +24,7 @@ def peso(x, H, U):
 
 
 def registrar(U, x, motivo, segundos):
-    """motivo: 'fin' | 'siguiente' | 'biblioteca' | 'salir'. Salir/abrir biblioteca no penaliza."""
+    """Un retroceso, salir o abrir biblioteca no penaliza la canción."""
     if motivo == "fin" or (motivo == "siguiente" and segundos >= C.UMBRAL_REPRODUCIDA): v = C.PUNTOS_COMPLETA
     elif motivo == "siguiente": v = C.PUNTOS_SALTO
     else: return

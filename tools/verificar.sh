@@ -22,7 +22,7 @@ def imp():
     return f"tinytag {tinytag.__version__}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
 t("librerías", imp)
 import miniaudio
-from centromusical import config as C, audio, biblioteca, almacen, menus, portada, spotify as spotify_mod
+from centromusical import config as C, audio, biblioteca, almacen, menus, portada, reproductor, spotify as spotify_mod
 from centromusical.app import completar_cola
 audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
@@ -126,6 +126,66 @@ def persistencia():
     if p.read_text(encoding="utf-8") != "{": raise Exception("archivo corrupto modificado")
     return "escritura atómica y corrupción informada sin borrar datos"
 t("persistencia JSON", persistencia)
+def preferencias():
+    C.PREF = tmp / "preferencias.json"
+    p = almacen.cargar_preferencias()
+    if p["modo"] != "modular" or not all(p["modulos"].values()):
+        raise Exception("valores iniciales incorrectos")
+    p["modo"] = "simple"; p["modulos"]["cola"] = False
+    almacen.guardar_preferencias(p)
+    if almacen.cargar_preferencias() != p: raise Exception("preferencias no persistieron")
+    return "modo y módulos guardados"
+t("preferencias de módulos", preferencias)
+def pantalla_modular():
+    from contextlib import redirect_stdout
+    import io
+    x = {"p": tmp / "m" / "sub" / "tono.wav", "t": "Tono", "a": "Prueba", "g": "Audio"}
+    salida = io.StringIO()
+    with redirect_stdout(salida):
+        reproductor.pintar(x, [x], [x], {
+            "modo": "modular", "modulos": {"cola": False, "recientes": True, "teclas": False}
+        })
+    texto = salida.getvalue()
+    if "Siguientes:" in texto or "Recientes:" not in texto:
+        raise Exception("no se respetaron los módulos independientes")
+    if "p pausa" not in texto or "q salir" not in texto:
+        raise Exception("se ocultaron los controles esenciales")
+    if "n siguiente" in texto:
+        raise Exception("se mostró la ayuda de teclas desactivada")
+    salida = io.StringIO()
+    with redirect_stdout(salida):
+        reproductor.pintar(x, [x], [x], {"modo": "simple", "modulos": {}})
+    if "Recientes:" in salida.getvalue():
+        raise Exception("modo simple muestra los módulos visuales")
+    return "visibilidad independiente y modo simple"
+t("interfaz modular", pantalla_modular)
+def mpris():
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        return "sin sesión D-Bus (integración omitida)"
+    import time
+    from contextlib import redirect_stdout
+    import io
+    from centromusical.mpris import MprisService, ejecutar_comando
+    servicio = MprisService()
+    try:
+        servicio.actualizar_pista({"t": "Tono", "a": "Prueba"}, {"fr": 4410}, True)
+        estado = io.StringIO()
+        with redirect_stdout(estado): ejecutar_comando("status")
+        if "Playing" not in estado.getvalue() or "Tono" not in estado.getvalue():
+            raise Exception("estado MPRIS incompleto")
+        for action, expected in (("pause", "pause"), ("play", "play"), ("next", "next"), ("previous", "previous")):
+            ejecutar_comando(action)
+            fin = time.time() + 2
+            while time.time() < fin:
+                if servicio.siguiente_comando() == expected:
+                    break
+                time.sleep(.01)
+            else:
+                raise Exception(f"no se recibió la acción {action}")
+        return "servicio, estado y controles Play/Pause/Next/Previous"
+    finally:
+        servicio.close()
+t("controles MPRIS", mpris)
 def zip_invalido():
     p = tmp / "spotify-invalido.zip"; p.write_bytes(b"no es un ZIP")
     try: spotify_mod.historial(p)
@@ -202,6 +262,21 @@ def e2e():
         buf = buf.split(txt, 1)[1]
     def env_(x): os.write(fd, x.encode()); time.sleep(.15)
     esp("Siguientes:"); esp("Recientes:"); esp("n siguiente")  # cola visible y arranca
+    if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        from contextlib import redirect_stdout
+        import io
+        from centromusical.mpris import ejecutar_comando
+        ejecutar_comando("pause")
+        fin = time.time() + 3
+        while time.time() < fin:
+            estado = io.StringIO()
+            with redirect_stdout(estado): ejecutar_comando("status")
+            if "Paused" in estado.getvalue(): break
+            time.sleep(.05)
+        else: raise Exception("MPRIS no pausó la reproducción")
+        ejecutar_comando("play")
+        ejecutar_comando("next")
+        esp("Siguientes:")
     env_("a"); esp("nombre nuevo"); env_("Fav\n"); esp("n siguiente")   # añadir a lista
     env_("p"); env_("p")                                 # pausa y reanudar
     env_("b"); esp("BIBLIOTECA"); env_("4\n"); esp("Mis listas"); env_("1\n"); esp("== Fav =="); env_("p\n"); esp("n siguiente")  # reproducir lista

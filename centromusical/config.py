@@ -10,6 +10,7 @@ DB = DATOS / "aprendizaje.json"    # historial de Spotify + lo que escuchas
 IDX = DATOS / "indice.json"        # índice (etiquetas) de tu música
 CFG = DATOS / "config.json"        # última carpeta de música usada
 LST = DATOS / "listas.json"        # tus listas de reproducción
+PREF = DATOS / "preferencias.json" # módulos visibles e integración MPRIS
 
 EXT = (".mp3", ".flac", ".ogg", ".wav")      # formatos que se indexan
 FRECUENCIA = 44100                            # Hz de salida

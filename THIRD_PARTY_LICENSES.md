@@ -8,6 +8,7 @@ Este repositorio **no incluye** estas piezas: `tools/bootstrap.sh` las descarga 
 | Pillow | MIT-CMU (HPND) |
 | miniaudio (Python) y la librería miniaudio de C | MIT / dominio público |
 | cffi, pycparser (las usa miniaudio) | MIT / BSD |
+| dbus-next (integración MPRIS) | MIT |
 
 Todas son permisivas y compatibles con la licencia GPL-3.0 de este proyecto.
 

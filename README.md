@@ -14,12 +14,16 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 
 **Español** · [English](README.en.md)
 
+**Beta de prueba:** [descargar v0.2.0-beta.1](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.1). Descarga `musica-0.2.0-beta.1.tar.gz`, extrae el archivo y ejecuta `./musica.sh ~/Música`.
+
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).
 - **Aprende** de lo que escuchas y salta menos las canciones que te gustan. Opcional: importa tu historial de Spotify.
 - **Biblioteca** (tecla `b`): buscar, géneros, artistas, tus listas y estadísticas.
 - **Listas propias** (tecla `a` para añadir lo que suena).
 - **Cola y caché ligera**: prepara un fragmento corto de las 3 canciones siguientes, conserva el inicio de las 3 últimas de la sesión para repetirlas más rápido, mantiene abierto el dispositivo de audio entre canciones y muestra ambas listas. No carga canciones completas en memoria.
+- **Interfaz por módulos**: elige el modo modular o una pantalla simple, y muestra u oculta por separado la ayuda de teclas, la cola y las canciones recientes.
+- **Controles de escritorio (MPRIS)**: aparece en los controles multimedia de escritorios Linux y clientes como Waybar; permite pausar, continuar y cambiar de canción. No necesita una ventana gráfica y funciona en Hyprland si hay una sesión D-Bus.
 - **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). CachyOS y otras distros basadas en Arch son compatibles; la CI automatizada comprueba Ubuntu en ambas arquitecturas. Alpine/musl no está soportado.
 - **También funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
 
@@ -97,6 +101,20 @@ MUSICA_SIN_AUDIO=1 ./musica.sh   # sin tarjeta de sonido (pruebas)
 MUSICA_DATOS=/ruta ./musica.sh   # guardar los datos en otra carpeta
 ```
 
+## 🧩 Módulos y controles de escritorio
+La pantalla modular viene activada por defecto. Los ajustes se guardan en `datos/preferencias.json`:
+```
+./musica.sh modulos                         # ver el modo y los módulos
+./musica.sh modo simple                     # mostrar solo lo esencial
+./musica.sh modo modular                    # volver a la pantalla modular
+./musica.sh modulo cola ocultar             # ocultar la cola
+./musica.sh modulo recientes ocultar        # ocultar las canciones recientes
+./musica.sh modulo teclas ocultar           # ocultar atajos secundarios
+./musica.sh modulo mpris ocultar            # desactivar controles de escritorio
+./musica.sh modulo cola mostrar             # volver a mostrar un módulo
+```
+Aunque ocultes las teclas secundarias, `p` (pausa) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio. Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
+
 ## 🩺 Si algo falla
 | Problema | Solución |
 |---|---|
@@ -127,6 +145,7 @@ Cada archivo del paquete `centromusical/` hace una sola cosa:
 | `terminal.py` | Teclas sueltas vs. modo normal |
 | `menus.py` | Menús de biblioteca, búsqueda, listas y estadísticas |
 | `reproductor.py` | Pantalla de reproducción y teclas |
+| `mpris.py` | Controles multimedia MPRIS de escritorio |
 | `app.py` | Argumentos y bucle principal |
 
 ## 🛠️ Personalízalo

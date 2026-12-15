@@ -1,6 +1,14 @@
 # Cambios
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [0.2.0-beta.1] - 2026-12-15
+### Añadido
+- Interfaz configurable por módulos, con modo simple y controles para mostrar u ocultar teclas, cola y canciones recientes.
+- Controles de escritorio MPRIS para pausar, continuar y cambiar canciones desde la barra multimedia o clientes como Waybar.
+- Comandos `musica modulos`, `musica modo`, `musica modulo` y `musica mpris`.
+- Compatibilidad opcional cuando no hay una sesión D-Bus: la reproducción normal continúa.
+- Pruebas para ajustes de módulos y controles MPRIS con una sesión D-Bus aislada.
+
 ## [0.1.0] - 2026-12-15
 ### Añadido
 - Reproductor de terminal portátil (x86_64 y aarch64) con su propio Python y librerías.

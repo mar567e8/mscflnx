@@ -63,3 +63,25 @@ def cargar_listas(): return leer_json(C.LST)
 
 
 def guardar_listas(P): guardar_json(C.LST, P)
+
+
+def cargar_preferencias():
+    d = leer_json(C.PREF)
+    modo = d.get("modo", "modular")
+    modulos = d.get("modulos", {})
+    if modo not in ("modular", "simple") or not isinstance(modulos, dict):
+        raise RuntimeError(f"Las preferencias de interfaz {C.PREF} tienen un formato no válido.")
+    resultado = {
+        "modo": modo,
+        "modulos": {"teclas": True, "cola": True, "recientes": True, "mpris": True},
+    }
+    for nombre in resultado["modulos"]:
+        valor = modulos.get(nombre, True)
+        if not isinstance(valor, bool):
+            raise RuntimeError(f"La preferencia del módulo {nombre} debe ser verdadera o falsa.")
+        resultado["modulos"][nombre] = valor
+    return resultado
+
+
+def guardar_preferencias(preferencias):
+    guardar_json(C.PREF, preferencias)

@@ -9,6 +9,46 @@ from pathlib import Path
 from . import config as C, almacen, aprendizaje, audio, biblioteca, menus, reproductor, terminal
 
 
+def _comando_modulos(args):
+    if not args or args[0] not in ("modulos", "modo", "modulo", "mpris"):
+        return False
+    if args[0] == "mpris":
+        if len(args) > 2:
+            sys.exit("Uso: musica mpris [status|play|pause|toggle|next|previous]")
+        from .mpris import ejecutar_comando
+        try:
+            ejecutar_comando(args[1] if len(args) == 2 else "status")
+        except (RuntimeError, ValueError) as e:
+            sys.exit(str(e))
+        return True
+
+    try:
+        C.DATOS.mkdir(parents=True, exist_ok=True)
+        preferencias = almacen.cargar_preferencias()
+    except (OSError, RuntimeError) as e:
+        sys.exit(f"No se pudieron cargar las preferencias: {e}")
+    if args[0] == "modulos":
+        if len(args) != 1:
+            sys.exit("Uso: musica modulos")
+        print(f"Modo: {preferencias['modo']}")
+        for nombre, visible in preferencias["modulos"].items():
+            estado = "activado" if visible else "desactivado"
+            print(f"{nombre}: {estado}")
+        return True
+    if args[0] == "modo":
+        if len(args) != 2 or args[1] not in ("modular", "simple"):
+            sys.exit("Uso: musica modo modular|simple")
+        preferencias["modo"] = args[1]
+    else:
+        acciones = {"mostrar": True, "ocultar": False, "on": True, "off": False}
+        if len(args) != 3 or args[1] not in preferencias["modulos"] or args[2] not in acciones:
+            sys.exit("Uso: musica modulo <teclas|cola|recientes|mpris> <mostrar|ocultar>")
+        preferencias["modulos"][args[1]] = acciones[args[2]]
+    almacen.guardar_preferencias(preferencias)
+    print("Preferencias guardadas.")
+    return True
+
+
 def completar_cola(cola, pool, H, U, anterior=None):
     while len(cola) < 3 and pool:
         previa = cola[-1] if cola else anterior
@@ -18,6 +58,8 @@ def completar_cola(cola, pool, H, U, anterior=None):
 
 
 def main():
+    if _comando_modulos(sys.argv[1:]):
+        return
     ap = argparse.ArgumentParser(prog="musica", description="Centro Musical")
     ap.add_argument("ruta", nargs="?", help="carpeta de música (absoluta o relativa); se recuerda")
     ap.add_argument("-s", "--spotify", help="zip o carpeta con zips del historial de Spotify (sustituye al anterior)")
@@ -40,13 +82,22 @@ def main():
     try:
         H, U = almacen.cargar_aprendizaje(ar.spotify)
         P = almacen.cargar_listas()
+        preferencias = almacen.cargar_preferencias()
     except (OSError, RuntimeError, ValueError) as e:
         sys.exit(f"No se pudieron cargar los datos: {e}")
     pool, cola, recientes = L, [], deque(maxlen=3)
     terminal.iniciar()
     cache = audio.CacheAudio()
     salida = None
+    servicio_mpris = None
+    aviso_mpris = None
     try:
+        if preferencias["modulos"]["mpris"]:
+            from .mpris import MprisService
+            try:
+                servicio_mpris = MprisService()
+            except RuntimeError as e:
+                aviso_mpris = str(e)
         try:
             salida = audio.SalidaAudio()
         except Exception as e:
@@ -56,9 +107,15 @@ def main():
                 completar_cola(cola, pool, H, U, recientes[0] if recientes else None)
             x = cola.pop(0)
             completar_cola(cola, pool, H, U, x)
-            r = reproductor.reproducir(x, U, P, cola[:3], list(recientes), cache, salida)
+            r = reproductor.reproducir(
+                x, U, P, cola[:3], list(recientes), cache, salida, preferencias, servicio_mpris, aviso_mpris
+            )
             recientes.appendleft(x)
             if r == "salir": break
+            if r == "anterior":
+                if len(recientes) > 1:
+                    cola[:0] = [recientes[1], x]
+                continue
             if r == "biblioteca":
                 terminal.limpiar()
                 n2, p2, c2 = terminal.fuera(lambda: menus.biblioteca(L, H, U, P))
@@ -69,6 +126,8 @@ def main():
                 elif n2:
                     cola = [n2]
     finally:
+        if servicio_mpris:
+            servicio_mpris.close()
         if salida: salida.cerrar()
         cache.cerrar()
         terminal.restaurar()

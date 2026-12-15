@@ -1,3 +1,4 @@
 tinytag>=2,<3
 Pillow
 miniaudio
+dbus-next>=0.2.3,<0.3
