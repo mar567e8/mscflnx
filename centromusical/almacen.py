@@ -1,17 +1,42 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Marco Acebes Luna
 """Lectura/escritura de datos (JSON) en la carpeta interna."""
+import os
 import json
+import tempfile
 from pathlib import Path
 from . import config as C, spotify
 
 
 def leer_json(p):
-    try: return json.loads(Path(p).read_text())
-    except Exception: return {}
+    p = Path(p)
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeError, json.JSONDecodeError) as e:
+        raise RuntimeError(f"No se pudo leer el archivo de datos {p}: {e}") from e
+    if not isinstance(d, dict):
+        raise RuntimeError(f"El archivo de datos {p} debe contener un objeto JSON.")
+    return d
 
 
-def guardar_json(p, d): Path(p).write_text(json.dumps(d))
+def guardar_json(p, d):
+    p = Path(p)
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=p.parent, prefix=f".{p.name}.", suffix=".tmp", delete=False
+        ) as f:
+            tmp = Path(f.name)
+            json.dump(d, f, ensure_ascii=False)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 
 def ruta_guardada(): return leer_json(C.CFG).get("ruta")
@@ -25,7 +50,10 @@ def cargar_aprendizaje(ruta_spotify=None):
     if ruta_spotify:
         print("Leyendo historial de Spotify...")
         d["h"] = spotify.historial(Path(ruta_spotify).expanduser())
-    return d.get("h", {}), d.get("u", {})
+    h, u = d.get("h", {}), d.get("u", {})
+    if not isinstance(h, dict) or not isinstance(u, dict):
+        raise RuntimeError(f"El historial de aprendizaje {C.DB} tiene un formato no válido.")
+    return h, u
 
 
 def guardar_aprendizaje(H, U): guardar_json(C.DB, {"h": H, "u": U})

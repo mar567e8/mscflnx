@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (c) 2026 Marco Acebes Luna
 """Escanea la carpeta de música y mantiene un índice (caché) de etiquetas."""
+import sys
 from tinytag import TinyTag
 from . import config as C, almacen
 
 
 def escanear(root, forzar=False):
     """Devuelve la lista de canciones: dict(p=ruta, r=ruta relativa, t=título, a=artista, g=género)."""
-    old = almacen.leer_json(C.IDX)
+    try:
+        old = almacen.leer_json(C.IDX)
+    except RuntimeError as e:
+        print(f"Advertencia: se reconstruirá el índice de música: {e}", file=sys.stderr)
+        old = {}
     old = old.get("f", {}) if old.get("root") == str(root) and not forzar else {}
     nuevo, L = {}, []
     for p in sorted(root.rglob("*")):

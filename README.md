@@ -19,12 +19,29 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 - **Aprende** de lo que escuchas y salta menos las canciones que te gustan. Opcional: importa tu historial de Spotify.
 - **Biblioteca** (tecla `b`): buscar, géneros, artistas, tus listas y estadísticas.
 - **Listas propias** (tecla `a` para añadir lo que suena).
-- **Portátil y offline**: lleva su propio Python y sus librerías. Funciona en casi cualquier Linux (x86_64 y ARM64, como una Raspberry Pi de 64 bits).
+- **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). CachyOS y otras distros basadas en Arch son compatibles; la CI automatizada comprueba Ubuntu en ambas arquitecturas. Alpine/musl no está soportado.
+- **También funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
 
 ## 🚀 Guía rápida para novatos
 No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (en la mayoría de escritorios se abre con `Ctrl+Alt+T`, o buscando "Terminal" en el menú).
 
 **Necesitas:** un Linux, conexión a internet **solo la primera vez**, y música en una carpeta.
+
+**Herramientas para instalar:** en Debian/Ubuntu:
+```sh
+sudo apt update
+sudo apt install git curl tar python3 python3-pip
+```
+En Arch/CachyOS:
+```sh
+sudo pacman -S --needed git curl tar python python-pip
+```
+Son herramientas para descargar el entorno portable; Centro Musical no instala sus librerías en el Python del sistema. Si en CachyOS/Hyprland no tienes audio, comprueba que tu sesión de PipeWire/PulseAudio/ALSA esté funcionando (en PipeWire suelen usarse `pipewire-alsa`, `pipewire-pulse` y `wireplumber`).
+
+Si usas PipeWire y te faltan esos componentes en Arch/CachyOS:
+```sh
+sudo pacman -S --needed pipewire pipewire-alsa pipewire-pulse wireplumber
+```
 
 **1. Descarga el proyecto**
 ```
@@ -88,7 +105,8 @@ MUSICA_DATOS=/ruta ./musica.sh   # guardar los datos en otra carpeta
 | No suena | Prueba `./tools/verificar.sh --sonido`. Revisa que el volumen no esté en silencio y que haya salida de audio (ALSA, PulseAudio o PipeWire) |
 | `No hay música en ...` | Comprueba la ruta; solo busca mp3, flac, ogg y wav (también en subcarpetas) |
 | Portada con colores raros | Usa un terminal moderno (GNOME Terminal, Konsole, kitty, Alacritty…) |
-| Distros muy antiguas o sin glibc (Alpine) | No compatibles de momento |
+| Distros muy antiguas o sin glibc (Alpine) | Se necesita Linux de 64 bits con glibc; Alpine/musl no es compatible |
+| CachyOS/Hyprland sin sonido | Comprueba que PipeWire/PulseAudio esté activo en tu sesión y que `pipewire-alsa` esté instalado si usas PipeWire |
 
 ¿Sigue fallando? Abre un *issue* con el resultado de `./tools/verificar.sh`.
 

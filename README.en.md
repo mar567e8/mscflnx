@@ -9,7 +9,8 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 - Plays **MP3, FLAC, OGG, and WAV** files from a folder you choose, including its subfolders.
 - Learns from what you listen to and is less likely to skip songs you enjoy. You can optionally import your Spotify streaming history.
 - Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
-- Runs on most Linux systems with **x86_64** or **ARM64 (aarch64)** processors, including 64-bit Raspberry Pi systems.
+- Supports 64-bit glibc-based Linux on **x86_64** and **ARM64 (aarch64)**, including 64-bit Raspberry Pi systems. CachyOS and other Arch-based distributions are supported; automated CI currently tests Ubuntu on both architectures. Alpine/musl is not supported.
+- **Works in Hyprland**: this is a terminal application, not a desktop-specific app. Run it in your terminal emulator (for example Kitty, foot, or Alacritty); audio uses the backend configured on your system.
 - Uses a portable Python runtime and keeps its dependencies inside the project folder. It does not install Python packages system-wide.
 
 ## Installation and first run
@@ -26,6 +27,20 @@ sudo apt install git curl tar python3 python3-pip
 ```
 
 On other distributions, install the equivalent packages with your package manager.
+
+For Arch Linux or CachyOS:
+
+```sh
+sudo pacman -S --needed git curl tar python python-pip
+```
+
+These are setup tools; Centro Musical keeps its own Python libraries in the project folder. If sound is unavailable on CachyOS/Hyprland, check that your user audio session is running. For PipeWire, the relevant packages are usually `pipewire`, `pipewire-alsa`, `pipewire-pulse`, and `wireplumber`.
+
+If you use PipeWire and those components are missing on Arch/CachyOS:
+
+```sh
+sudo pacman -S --needed pipewire pipewire-alsa pipewire-pulse wireplumber
+```
 
 ### 2. Download the project
 
@@ -130,7 +145,8 @@ MUSICA_DATOS=/path ./musica.sh    # Store player data in a different folder
 | No sound | Run `./tools/verificar.sh --sonido`; check your volume and audio output (ALSA, PulseAudio, or PipeWire). |
 | No music found | Check the folder path. The player searches for MP3, FLAC, OGG, and WAV files, including in subfolders. |
 | Colours or album art look wrong | Try a modern terminal such as GNOME Terminal, Konsole, Kitty, or Alacritty. |
-| Alpine Linux or a very old Linux distribution | Not currently supported; the portable runtime requires a compatible glibc-based Linux system. |
+| CachyOS/Hyprland with no sound | Check that PipeWire/PulseAudio is running in your user session; install `pipewire-alsa` if using PipeWire. |
+| Alpine Linux or a very old Linux distribution | Not supported; the portable runtime requires 64-bit glibc-based Linux. |
 
 Still having trouble? Open a GitHub issue and include the output of `./tools/verificar.sh`.
 

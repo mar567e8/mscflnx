@@ -22,7 +22,7 @@ def imp():
     return f"tinytag {tinytag.__version__}, Pillow {PIL.__version__}, miniaudio {miniaudio.__version__}"
 t("librerías", imp)
 import miniaudio
-from centromusical import config as C, audio, biblioteca, almacen, menus, portada
+from centromusical import config as C, audio, biblioteca, almacen, menus, portada, spotify as spotify_mod
 audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
 (tmp / "m" / "sub").mkdir(parents=True)
@@ -46,6 +46,40 @@ def idx():
     if len(L) != 1 or L[0]["r"] != "sub/tono.wav": raise Exception("índice incorrecto")
     L2 = biblioteca.escanear(tmp / "m", False); return f"{len(L2)} canción, caché ok"
 t("índice de música", idx)
+def indice_danado():
+    from contextlib import redirect_stderr
+    import io
+    C.IDX = tmp / "indice-danado.json"
+    C.IDX.write_text("{", encoding="utf-8")
+    with redirect_stderr(io.StringIO()) as avisos:
+        L = biblioteca.escanear(tmp / "m", False)
+    if len(L) != 1 or "se reconstruirá el índice" not in avisos.getvalue():
+        raise Exception("no se reconstruyó el índice dañado")
+    if len(almacen.leer_json(C.IDX).get("f", {})) != 1:
+        raise Exception("no se guardó el índice reconstruido")
+    return "caché corrupta reconstruida con aviso"
+t("recuperación del índice", indice_danado)
+def persistencia():
+    p = tmp / "estado.json"
+    if almacen.leer_json(p) != {}: raise Exception("archivo inexistente")
+    almacen.guardar_json(p, {"nombre": "Música"})
+    if almacen.leer_json(p) != {"nombre": "Música"}: raise Exception("guardado JSON")
+    p.write_text("{", encoding="utf-8")
+    try: almacen.leer_json(p)
+    except RuntimeError as e:
+        if str(p) not in str(e): raise Exception("error JSON sin ruta")
+    else: raise Exception("JSON corrupto aceptado")
+    if p.read_text(encoding="utf-8") != "{": raise Exception("archivo corrupto modificado")
+    return "escritura atómica y corrupción informada sin borrar datos"
+t("persistencia JSON", persistencia)
+def zip_invalido():
+    p = tmp / "spotify-invalido.zip"; p.write_bytes(b"no es un ZIP")
+    try: spotify_mod.historial(p)
+    except ValueError as e:
+        if str(p) not in str(e): raise Exception("error ZIP sin ruta")
+    else: raise Exception("ZIP inválido aceptado")
+    return "ZIP dañado informado con su ruta"
+t("historial Spotify inválido", zip_invalido)
 def lis():
     L = biblioteca.escanear(tmp / "m", False); P = {}
     import builtins; it = iter(["Prueba"]); builtins.input = lambda *a: next(it)
@@ -74,6 +108,20 @@ def mp3():
 t("mp3 con etiquetas y portada", mp3)
 
 t("portada ASCII", lambda: len(portada.portada(tmp / "m" / "sub" / "tono.wav")) == 25 or (_ for _ in ()).throw(Exception("tamaño")))
+def portada_danada():
+    from contextlib import redirect_stderr
+    import io
+    cover = tmp / "m" / "sub" / "cover.jpg"
+    cover.write_bytes("imagen dañada".encode())
+    try:
+        with redirect_stderr(io.StringIO()) as avisos:
+            filas = portada.portada(tmp / "m" / "sub" / "tono.wav")
+        if len(filas) != 25 or "no se pudo leer" not in avisos.getvalue():
+            raise Exception("no se aplicó el fallback o no se informó del error")
+    finally:
+        cover.unlink(missing_ok=True)
+    return "fallback a portada neutra sin detener reproducción"
+t("portada externa dañada", portada_danada)
 
 # ---- Prueba completa de la aplicación con teclado simulado (pty) ----
 def e2e():
