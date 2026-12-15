@@ -5,6 +5,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Cambiado
 - README enfocado en el público objetivo y una guía más útil para probar y reportar la beta.
 - Plantillas de issues piden contexto para reproducir fallos y priorizar solicitudes.
+### Corregido
+- Las selecciones inválidas en los menús se informan sin alterar listas.
+- El escaneo reconstruye índices con formato incorrecto y avisa cuando un archivo desaparece o sus etiquetas no se pueden leer.
 
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido

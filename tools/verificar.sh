@@ -135,6 +135,32 @@ def indice_danado():
         raise Exception("no se guardó el índice reconstruido")
     return "caché corrupta reconstruida con aviso"
 t("recuperación del índice", indice_danado)
+def indice_formato_invalido():
+    from contextlib import redirect_stderr
+    import io
+    import json
+    root = tmp / "m"
+    C.IDX = tmp / "indice-formato-invalido.json"
+    C.IDX.write_text(json.dumps({"root": str(root), "f": []}), encoding="utf-8")
+    with redirect_stderr(io.StringIO()) as avisos:
+        L = biblioteca.escanear(root, False)
+    if len(L) != 1 or "formato interno no válido" not in avisos.getvalue():
+        raise Exception("no se reconstruyó un índice con esquema incorrecto")
+    return "esquema de caché inválido reconstruido con aviso"
+t("esquema del índice", indice_formato_invalido)
+def etiquetas_danadas():
+    from contextlib import redirect_stderr
+    import io
+    root = tmp / "musica-danada"
+    root.mkdir(exist_ok=True)
+    (root / "roto.flac").write_bytes(b"no es un FLAC")
+    C.IDX = tmp / "indice-musica-danada.json"
+    with redirect_stderr(io.StringIO()) as avisos:
+        L = biblioteca.escanear(root, True)
+    if len(L) != 1 or L[0]["t"] != "roto" or "no se pudieron leer las etiquetas" not in avisos.getvalue():
+        raise Exception("un archivo de audio dañado no se informó o no se omitió")
+    return "archivo dañado omitido del parser con aviso y fallback"
+t("etiquetas dañadas", etiquetas_danadas)
 def persistencia():
     p = tmp / "estado.json"
     if almacen.leer_json(p) != {}: raise Exception("archivo inexistente")
@@ -183,6 +209,24 @@ def pantalla_modular():
         raise Exception("modo simple muestra los módulos visuales")
     return "visibilidad independiente y modo simple"
 t("interfaz modular", pantalla_modular)
+def entradas_menu_invalidas():
+    from contextlib import redirect_stdout
+    from unittest.mock import patch
+    import io
+    cancion = {"p": tmp / "m" / "sub" / "tono.wav", "r": "sub/tono.wav", "t": "Tono", "a": "Prueba", "g": "Audio"}
+    salida = io.StringIO()
+    with patch("builtins.input", side_effect=["Tono", "9"]), redirect_stdout(salida):
+        if menus.buscar([cancion]) is not None:
+            raise Exception("se aceptó una posición fuera de rango")
+    if "Número no válido." not in salida.getvalue():
+        raise Exception("no se informó la posición inválida")
+    listas = {"Favoritas": [cancion["r"]]}
+    with patch("builtins.input", side_effect=["-9", ""]), redirect_stdout(io.StringIO()):
+        menus.abrir("Favoritas", [cancion], listas)
+    if listas["Favoritas"] != [cancion["r"]]:
+        raise Exception("un número de canción inválido modificó la lista")
+    return "selecciones inválidas informadas sin modificar datos"
+t("entradas de menú", entradas_menu_invalidas)
 def mpris():
     if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         return "sin sesión D-Bus (integración omitida)"
