@@ -14,7 +14,7 @@ Un reproductor de música **para la terminal de Linux**: sencillo, portátil y s
 
 **Español** · [English](README.en.md)
 
-**Beta de prueba:** [descargar v0.2.0-beta.1](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.1). Descarga `musica-0.2.0-beta.1.tar.gz`, extrae el archivo y ejecuta `./musica.sh ~/Música`.
+**Beta de prueba:** [descargar el código fuente v0.2.0-beta.1 (.zip)](https://github.com/mar567e8/mscflnx/archive/refs/tags/v0.2.0-beta.1.zip). Extrae el ZIP, entra en la carpeta y ejecuta `./tools/bootstrap.sh`; después inicia con `./musica.sh ~/Música`.
 
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).

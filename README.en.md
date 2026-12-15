@@ -4,7 +4,7 @@ A **music player for the Linux terminal**: simple, portable, and cloud-free. It 
 
 [Español](README.md) · **English**
 
-**Test beta:** [download v0.2.0-beta.1](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.1). Download `musica-0.2.0-beta.1.tar.gz`, extract it, and run `./musica.sh ~/Music`.
+**Test beta:** [download the v0.2.0-beta.1 source (.zip)](https://github.com/mar567e8/mscflnx/archive/refs/tags/v0.2.0-beta.1.zip). Extract the ZIP, enter the folder, and run `./tools/bootstrap.sh`; then start it with `./musica.sh ~/Music`.
 
 ## Features
 
