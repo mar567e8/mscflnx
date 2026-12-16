@@ -185,6 +185,18 @@ def persistencia():
         raise Exception("el archivo de listas dañado fue alterado")
     return "escritura atómica y corrupción informada sin borrar datos"
 t("persistencia JSON", persistencia)
+def persistencia_recientes():
+    C.REC = tmp / "recientes.json"
+    root = tmp / "m"
+    if almacen.cargar_recientes(root):
+        raise Exception("historial reciente inexistente no estaba vacío")
+    almacen.guardar_recientes(root, ["sub/tono.wav", "otra.wav"])
+    if almacen.cargar_recientes(root) != ["sub/tono.wav", "otra.wav"]:
+        raise Exception("historial reciente no persistió en orden")
+    if almacen.cargar_recientes(tmp / "otra-biblioteca"):
+        raise Exception("se mezcló el historial de otra carpeta")
+    return "últimas canciones reproducidas guardadas por biblioteca"
+t("historial reciente", persistencia_recientes)
 def preferencias():
     C.PREF = tmp / "preferencias.json"
     p = almacen.cargar_preferencias()
@@ -253,6 +265,72 @@ def plugins_visuales():
             raise Exception("no se descubrió el plugin personalizado")
     return "plugins propios y colores estables en la biblioteca"
 t("plugins visuales", plugins_visuales)
+def biblioteca_agrupada():
+    from contextlib import redirect_stdout
+    from unittest.mock import patch
+    import io
+    canciones = [
+        {"p": tmp / "z.wav", "r": "z.wav", "t": "Vivo", "a": "Rosalía", "g": "Pop"},
+        {"p": tmp / "e.wav", "r": "e.wav", "t": "España", "a": "Joaquín Sabina", "g": "Rock"},
+        {"p": tmp / "a.wav", "r": "a.wav", "t": "Agua", "a": "Amaral", "g": "Pop"},
+    ]
+    for modo, grupos in (("a", ("A", "E", "V")), ("r", ("Artista: Amaral", "Artista: Joaquín Sabina")),
+                         ("g", ("Género: Pop", "Género: Rock"))):
+        salida = io.StringIO()
+        with patch("builtins.input", side_effect=["6", modo, ""]), redirect_stdout(salida):
+            menus.biblioteca(canciones, {}, {}, {})
+        texto = salida.getvalue()
+        if any(grupo not in texto for grupo in grupos):
+            raise Exception(f"faltan separadores del modo {modo}: {texto}")
+    return "catálogo completo con orden alfabético y separadores por artista/género"
+t("biblioteca completa agrupada", biblioteca_agrupada)
+def busqueda_coincidencias():
+    from contextlib import redirect_stdout
+    from unittest.mock import patch
+    import io
+    canciones = [
+        {"p": tmp / "uno.wav", "r": "uno.wav", "t": "España", "a": "Joaquín Sabina", "g": "Rock"},
+        {"p": tmp / "dos.wav", "r": "dos.wav", "t": "Agua", "a": "Amaral", "g": "Pop"},
+    ]
+    salida = io.StringIO()
+    with patch("builtins.input", side_effect=["espaa", "1"]), redirect_stdout(salida):
+        elegida = menus.buscar(canciones)
+    if elegida != canciones[0] or "Coincidencias en tu biblioteca" not in salida.getvalue():
+        raise Exception("no se ofreció coincidencia tolerante a errores")
+    return "coincidencias aproximadas sin distinguir acentos"
+t("búsqueda de coincidencias", busqueda_coincidencias)
+def importar_favoritos():
+    import json
+    from plugins.importar_favoritos import importar
+    carpeta = tmp / "importar-favoritos"
+    carpeta.mkdir(exist_ok=True)
+    canciones = [
+        {"p": carpeta / "uno.mp3", "r": "uno.mp3", "t": "España", "a": "Joaquín Sabina", "g": "Rock"},
+        {"p": carpeta / "dos.mp3", "r": "dos.mp3", "t": "Vivo", "a": "Rosalía", "g": "Pop"},
+    ]
+    for cancion in canciones:
+        cancion["p"].touch()
+    lista = carpeta / "favoritos.m3u8"
+    lista.write_text("#EXTM3U\nuno.mp3\nno-local.mp3\n", encoding="utf-8")
+    P = {}
+    if importar(lista, canciones, P) != (1, 1):
+        raise Exception("M3U no enlazó rutas locales")
+    csv = carpeta / "spotify.csv"
+    csv.write_text("Track Name,Artist Name(s)\nEspaña,Joaquín Sabina\nNo local,Desconocido\n", encoding="utf-8")
+    P = {}
+    if importar(csv, canciones, P) != (1, 1):
+        raise Exception("CSV de Spotify no enlazó título y artista")
+    archivo_json = carpeta / "spotify.json"
+    archivo_json.write_text(json.dumps([
+        {"master_metadata_track_name": "España", "master_metadata_album_artist_name": "Joaquín Sabina"},
+        {"trackName": "Vivo", "artistName": "Rosalía"},
+        {"trackName": "No local", "artistName": "Desconocido"},
+    ]), encoding="utf-8")
+    P = {}
+    if importar(archivo_json, canciones, P) != (2, 1):
+        raise Exception("JSON de Spotify no enlazó canciones locales")
+    return "M3U/M3U8, CSV y JSON de Spotify con coincidencias locales"
+t("importación de favoritos", importar_favoritos)
 def ecualizador_tiempo_real():
     st = {"p": False, "fin": False, "fr": 0}
     flujo = audio.flujo(tmp / "m" / "sub" / "tono.wav", st)
@@ -460,7 +538,12 @@ def e2e():
     env_("b"); esp("BIBLIOTECA"); env_("5\n"); esp("Top artistas"); esp("Enter para volver"); env_("\n"); esp("n siguiente")  # estadísticas
     env_("b"); esp("BIBLIOTECA"); env_("2\n"); esp("1."); env_("1\n"); esp("n siguiente")  # géneros
     env_("b"); esp("BIBLIOTECA"); env_("1\n"); esp("buscar:"); env_("tono2\n"); esp("nº:"); env_("1\n"); esp("n siguiente")  # buscar
+    env_("b"); esp("BIBLIOTECA"); env_("7\n"); esp("Favoritos (0)")
+    env_("+\n"); esp("buscar:"); env_("tono2\n"); esp("nº:"); env_("1\n"); esp("Favoritos (1)")
+    env_("p\n"); esp("n siguiente")  # añadir y reproducir un favorito
+    env_("b"); esp("BIBLIOTECA"); env_("8\n"); esp("Canciones"); env_("\n"); esp("n siguiente")  # ver historial reciente
     env_("n"); esp("n siguiente")                        # siguiente
+    time.sleep(.5)  # espera a que el reproductor procese el siguiente control
     env_("b"); esp("BIBLIOTECA"); env_("4\n"); esp("Mis listas"); env_("n\n"); esp("nombre:"); env_("Otra\n"); esp("Mis listas"); 
     env_("\n"); esp("n siguiente"); env_("q")   # cierra el menú y sale
     t0 = time.time()
@@ -478,6 +561,9 @@ def e2e():
     assert len(I["f"]) == 3, "índice"
     assert H["h"].get("t|?|tono1") == 3, "historial Spotify"
     assert "Fav" in P and "Otra" in P and len(P["Fav"]) == 1, "listas"
+    assert "Favoritos" in P and len(P["Favoritos"]) == 1, "favoritos"
+    R = json.loads((datos / "recientes.json").read_text())
+    assert R["root"] == str(root.resolve()) and R["tracks"], "historial reciente"
     assert (datos / "config.json").exists(), "config"
     return "teclas, biblioteca, listas, Spotify, estadísticas y salida"
 t("aplicación completa", e2e)

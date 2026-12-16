@@ -11,12 +11,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Las listas guardadas con una estructura incorrecta se informan antes de abrir el reproductor, sin sobrescribir el archivo.
 - El empaquetado excluye correctamente los entornos locales y evita duplicarlos dentro de los paquetes.
 
-## [Unreleased]
+## [0.2.0-beta.4] - 2026-12-16
 ### Añadido
-- Visualizadores intercambiables con la tecla `v`, plugins locales y ecualizador de ocho bandas a partir del audio PCM en tiempo real.
-- Color estable por canción en las listas y el mismo color para las barras del ecualizador.
+- Biblioteca completa paginada con orden alfabético, por artista o por género, Favoritos importables y las 100 reproducciones recientes.
+- Búsqueda local tolerante a acentos y errores de escritura, con coincidencias priorizadas.
+- Importación desde M3U/M3U8 y CSV/JSON de canciones de Spotify, enlazando solo archivos presentes en la biblioteca local.
 ### Cambiado
-- Pantallas de biblioteca y dibujo de portada reorganizados en `plugins/`; la interfaz visual se puede extender sin reemplazar los controles comunes.
+- El menú de biblioteca amplía sus opciones sin cambiar los accesos existentes de búsqueda, géneros, artistas, listas y estadísticas.
+- Biblioteca y componentes visuales organizados como módulos extensibles; visualizadores intercambiables con `v`, plugins locales y ecualizador de ocho bandas desde el PCM en tiempo real.
+- Color estable por canción en la biblioteca, listas y barras del ecualizador.
 
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido

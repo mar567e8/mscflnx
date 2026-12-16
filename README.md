@@ -14,7 +14,7 @@ Un reproductor de música local, **offline y adaptativo para la terminal de Linu
 
 **Español** · [English](README.en.md)
 
-**Última release pública:** [v0.2.0-beta.2 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Los cambios nuevos de visualizadores y ecualizador están en `main` y aún no forman parte de esa release.
+**Última release pública:** [v0.2.0-beta.2 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Los cambios nuevos de biblioteca y visualizadores están en `main` y aún no forman parte de esa release.
 
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).
@@ -99,8 +99,13 @@ Si la pruebas, informa de qué funcionó y qué no mediante un [issue](https://g
 En los menús escribes el **número** de la opción y pulsas Enter. Enter solo = volver.
 
 ## 📚 Biblioteca y listas
-Pulsa `b`: **1** buscar · **2** géneros · **3** artistas · **4** mis listas · **5** estadísticas. Las canciones en las búsquedas y listas aparecen con su color estable.
-En *mis listas*: `n` crea una lista, el número la abre; dentro: `p` reproducir, `+` añadir canciones, `-2` quita la nº 2, `x` borra la lista.
+Pulsa `b`: **1** buscar · **2** géneros · **3** artistas · **4** listas · **5** estadísticas · **6** todas las canciones · **7** Favoritos · **8** reproducidas recientemente. La búsqueda tolera acentos y errores pequeños; muestra coincidencias locales.
+
+En **todas las canciones** puedes elegir orden alfabético, artista o género; los dos últimos muestran encabezados y separadores por categoría. La lista se pagina de 30 en 30: `n`/`p` cambia de página y el número reproduce una canción.
+
+En **Favoritos**, `+` busca canciones locales y `i` importa listas M3U/M3U8 o exportaciones CSV/JSON de Spotify. Solo se añaden pistas que coinciden con la biblioteca local. En otras listas: `n` crea una, el número la abre; dentro: `p` reproducir, `+` añadir canciones, `-2` quitar la nº 2, `x` borrar la lista.
+
+**Reproducidas recientemente** conserva hasta 100 canciones en orden de reproducción para la carpeta de música actual.
 
 ## 🎧 Importar tu historial de Spotify (opcional)
 Sirve para que el programa conozca tus gustos desde el primer día.

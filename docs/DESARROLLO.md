@@ -38,6 +38,8 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 
 **Modificar las pantallas de biblioteca** → `plugins/biblioteca.py`. El módulo mantiene la interfaz y las operaciones de búsqueda/listas separadas del escaneo `centromusical/biblioteca.py`.
 
+**Importar favoritos** → `plugins/importar_favoritos.py` adapta rutas M3U/M3U8 y pares título/artista de CSV/JSON a rutas existentes de la biblioteca.
+
 **Soportar otro formato** → añade la extensión en `config.EXT` (debe poder leerla `miniaudio` y `tinytag`).
 
 **Modificar la portada o el ecualizador** → `plugins/portada_ascii.py` o `plugins/ecualizador.py`.
@@ -45,7 +47,7 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 **Crear un visualizador propio** → añade `plugins/mi_visualizador.py`; sigue el contrato y el ejemplo de [`plugins/README.md`](../plugins/README.md). Pulsa `v` durante la reproducción para rotar visualizadores.
 
 ## Datos que se guardan (`datos/`)
-`indice.json` (etiquetas), `aprendizaje.json` (historial y uso), `listas.json` (listas), `config.json` (última carpeta). Son JSON: se pueden editar a mano.
+`indice.json` (etiquetas), `aprendizaje.json` (historial y uso), `listas.json` (listas y Favoritos), `recientes.json` (hasta 100 reproducciones por carpeta) y `config.json` (última carpeta). Son JSON: se pueden editar a mano.
 
 ## Pruebas
 `./tools/verificar.sh` comprueba entorno, librerías, audio y búsqueda, volumen, caché, índice y duración, preferencias de módulos, controles MPRIS, etiquetas ID3, listas y **toda la aplicación con teclado simulado**. En Linux con D-Bus, `dbus-run-session -- env CI=true ./tools/verificar.sh` también ejecuta la integración MPRIS. Si añades una función, añade su comprobación allí.

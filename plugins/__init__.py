@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import ecualizador, portada_ascii
 
-_INCLUIDOS = {"__init__", "biblioteca", "ecualizador", "paleta", "portada_ascii"}
+_INCLUIDOS = {"__init__", "biblioteca", "ecualizador", "importar_favoritos", "paleta", "portada_ascii"}
 _VISUALIZADORES = None
 
 

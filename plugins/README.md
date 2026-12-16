@@ -37,6 +37,10 @@ Las pantallas de búsqueda, categorías, listas y estadísticas están en `bibli
 
 Puedes editar esos módulos directamente. El autodescubrimiento reserva esos nombres para los componentes incluidos; los visualizadores personalizados deben usar otro nombre de archivo que termine en `.py`.
 
+## Biblioteca, favoritos y búsquedas
+
+`biblioteca.py` contiene el menú y las vistas por orden alfabético, artista o género; `importar_favoritos.py` reconoce rutas en M3U/M3U8 y filas de canciones/artista en CSV/JSON. La importación enlaza con la biblioteca local y no copia archivos de audio. Favoritos y listas viven en `datos/listas.json`; las últimas 100 reproducciones se guardan por carpeta en `datos/recientes.json`.
+
 ## Confianza
 
 Los plugins son código Python y se ejecutan con todos los permisos de tu usuario. Revisa el código antes de usar plugins de terceros. Un plugin inválido se omite con una advertencia; un error durante `render()` se muestra en el panel y no detiene la reproducción.

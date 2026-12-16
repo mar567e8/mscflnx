@@ -97,6 +97,7 @@ def main():
     try:
         H, U = almacen.cargar_aprendizaje(ar.spotify)
         P = almacen.cargar_listas()
+        historial_reciente = almacen.cargar_recientes(root)
         preferencias = almacen.cargar_preferencias()
     except (OSError, RuntimeError, ValueError) as e:
         sys.exit(f"No se pudieron cargar los datos: {e}")
@@ -126,6 +127,9 @@ def main():
                 x, U, P, cola[:3], list(recientes), cache, salida, preferencias, servicio_mpris, aviso_mpris
             )
             recientes.appendleft(x)
+            historial_reciente = [x["r"]] + [ruta for ruta in historial_reciente if ruta != x["r"]]
+            historial_reciente = historial_reciente[:100]
+            almacen.guardar_recientes(root, historial_reciente)
             if r == "salir": break
             if r == "anterior":
                 if len(recientes) > 1:
@@ -133,7 +137,9 @@ def main():
                 continue
             if r == "biblioteca":
                 terminal.limpiar()
-                n2, p2, c2 = terminal.fuera(lambda: menus.biblioteca(L, H, U, P))
+                n2, p2, c2 = terminal.fuera(
+                    lambda: menus.biblioteca(L, H, U, P, historial_reciente)
+                )
                 if p2:
                     pool, cola = p2, []
                 if c2:

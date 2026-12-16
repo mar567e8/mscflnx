@@ -4,7 +4,7 @@ An **offline, adaptive music player for Linux terminals**. It displays album art
 
 [Español](README.md) · **English**
 
-**Latest public release:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). The new visualizer and equalizer changes are on `main` and are not included in that release yet.
+**Latest public release:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). The new library and visualizer changes are on `main` and are not included in that release yet.
 
 ## Features
 
@@ -123,10 +123,13 @@ In menus, type the number of an option and press Enter. Pressing Enter by itself
 
 ## Library and playlists
 
-Press `b` to open the library: **1** search, **2** genres, **3** artists, **4** playlists, and **5** statistics.
-Songs in search results and playlists use their stable per-track color.
+Press `b` to open the library: **1** search, **2** genres, **3** artists, **4** playlists, **5** statistics, **6** all songs, **7** Favorites, and **8** recently played. Search ignores accents and tolerates small typos; it shows matches from your local library.
 
-In the playlists menu, press `n` to create a playlist or enter its number to open it. Inside a playlist, use `p` to play, `+` to add songs, `-2` to remove song number 2, or `x` to delete the playlist.
+In **all songs**, choose alphabetical, artist, or genre order. Artist and genre views use separated group headings. The list is paginated in groups of 30; `n`/`p` changes page and a number selects a track.
+
+In **Favorites**, use `+` to search local songs or `i` to import M3U/M3U8 playlists or Spotify CSV/JSON exports. Only songs matched to your local library are added. Other playlists still use `n` to create, a number to open, `p` to play, `+` to add, `-2` to remove song 2, and `x` to delete. **Recently played** stores up to 100 tracks in playback order for the current music folder.
+
+Songs in search results, playlists, and Favorites use their stable per-track color.
 
 ## Import Spotify history (optional)
 

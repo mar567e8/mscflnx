@@ -70,6 +70,21 @@ def cargar_listas():
 def guardar_listas(P): guardar_json(C.LST, P)
 
 
+def cargar_recientes(root):
+    """Carga las últimas 100 rutas reproducidas para la carpeta de música activa."""
+    datos = leer_json(C.REC)
+    if not datos:
+        return []
+    canciones = datos.get("tracks")
+    if not isinstance(canciones, list) or not all(isinstance(ruta, str) for ruta in canciones):
+        raise RuntimeError(f"El historial reciente {C.REC} tiene un formato no válido.")
+    return canciones[:100] if datos.get("root") == str(root) else []
+
+
+def guardar_recientes(root, canciones):
+    guardar_json(C.REC, {"root": str(root), "tracks": canciones[:100]})
+
+
 def cargar_preferencias():
     d = leer_json(C.PREF)
     modo = d.get("modo", "modular")
