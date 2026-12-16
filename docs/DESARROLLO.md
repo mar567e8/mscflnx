@@ -21,10 +21,10 @@ app.main()
  ├─ almacen.cargar_*()      → historial (H), uso (U) y listas (P)
  └─ bucle:
      ├─ elige canción: aprendizaje.peso() (o la cola de una lista)
-     ├─ reproductor.reproducir() → audio.flujo() + teclas
-     └─ si pulsas «b» → menus.biblioteca() (terminal en modo normal)
+     ├─ reproductor.reproducir() → audio.flujo() + teclas + plugins visuales
+     └─ si pulsas «b» → plugins.biblioteca.mostrar() (terminal en modo normal)
 ```
-Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` artista, `g` género. Al empezar a reproducirla, `biblioteca.duracion()` calcula su duración bajo demanda; el reproductor usa los frames PCM para mostrar progreso y sincronizar la posición MPRIS.
+Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` artista, `g` género. Al empezar a reproducirla, `biblioteca.duracion()` calcula su duración bajo demanda; el reproductor usa los frames PCM para mostrar progreso y sincronizar la posición MPRIS. Para los visualizadores, `audio.flujo()` conserva una ventana pequeña de muestras PCM; el análisis gráfico ocurre en el hilo de interfaz.
 
 ## Recetas
 **Cambiar una tecla** → `config.TECLAS`.
@@ -36,13 +36,13 @@ Una **canción** es un dict: `p` (ruta), `r` (ruta relativa), `t` título, `a` a
 2. En `reproductor.reproducir()` añade `elif c == T["silenciar"]: ...` junto a las otras teclas.
 3. Añádela al texto de ayuda en `reproductor.pintar()`.
 
-**Añadir una opción al menú de biblioteca**
-1. Escribe la función en `menus.py` (usa `input()`/`print()`, aquí el terminal está en modo normal).
-2. Engánchala en `menus.biblioteca()`: `elif o == "6": ...`. Devuelve `(canción, grupo, cola)` si quieres que suene algo.
+**Modificar las pantallas de biblioteca** → `plugins/biblioteca.py`. El módulo mantiene la interfaz y las operaciones de búsqueda/listas separadas del escaneo `centromusical/biblioteca.py`.
 
 **Soportar otro formato** → añade la extensión en `config.EXT` (debe poder leerla `miniaudio` y `tinytag`).
 
-**Cambiar la portada** → `portada.py` (usa medios bloques `▀` con colores de 24 bits).
+**Modificar la portada o el ecualizador** → `plugins/portada_ascii.py` o `plugins/ecualizador.py`.
+
+**Crear un visualizador propio** → añade `plugins/mi_visualizador.py`; sigue el contrato y el ejemplo de [`plugins/README.md`](../plugins/README.md). Pulsa `v` durante la reproducción para rotar visualizadores.
 
 ## Datos que se guardan (`datos/`)
 `indice.json` (etiquetas), `aprendizaje.json` (historial y uso), `listas.json` (listas), `config.json` (última carpeta). Son JSON: se pueden editar a mano.

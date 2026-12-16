@@ -4,13 +4,15 @@ An **offline, adaptive music player for Linux terminals**. It displays album art
 
 [Español](README.md) · **English**
 
-**Test beta:** [v0.2.0-beta.3 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.3). Download the `x86_64` or `aarch64` package for your computer, extract it, and run `./musica.sh ~/Music` from the extracted folder. The source ZIP requires preparing the environment with `./tools/bootstrap.sh`.
+**Latest public release:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). The new visualizer and equalizer changes are on `main` and are not included in that release yet.
 
 ## Features
 
 - Plays **MP3, FLAC, OGG, and WAV** files from a folder you choose, including its subfolders.
 - Learns from what you listen to and is less likely to skip songs you enjoy. You can optionally import your Spotify streaming history.
 - Includes a library for searching songs, browsing genres and artists, managing playlists, and viewing statistics.
+- **Extensible visualizers**: press `v` to cycle between ASCII cover art and an eight-band real-time equalizer; add custom visualizers in `plugins/`.
+- **Per-track colors**: library search and playlists show a stable color for each song, reused by the equalizer bars.
 - Keeps a lightweight queue: it prepares a short audio fragment for the next three tracks, retains the beginnings of the last three tracks in the session for faster replay, keeps the audio device open between songs, and displays both lists. Full songs are never loaded into memory.
 - **Modular interface**: choose a modular or simple screen, and independently show or hide the key hints, upcoming queue, and recently played tracks.
 - **Desktop media controls (MPRIS)**: integrates with Linux desktop media controls and clients such as Waybar to pause, resume, change tracks, seek, and adjust volume. The player screen shows track progress and duration. It does not need a graphical window and works in Hyprland when a D-Bus session is available.
@@ -114,6 +116,7 @@ If you try it, report what worked or failed in a [GitHub issue](https://github.c
 | `p` | Pause or resume |
 | `a` | Add the current song to a playlist |
 | `b` | Open the library |
+| `v` | Cycle through cover art, equalizer, and custom visualizers |
 | `q` | Quit without penalizing the current song |
 
 In menus, type the number of an option and press Enter. Pressing Enter by itself goes back.
@@ -121,6 +124,7 @@ In menus, type the number of an option and press Enter. Pressing Enter by itself
 ## Library and playlists
 
 Press `b` to open the library: **1** search, **2** genres, **3** artists, **4** playlists, and **5** statistics.
+Songs in search results and playlists use their stable per-track color.
 
 In the playlists menu, press `n` to create a playlist or enter its number to open it. Inside a playlist, use `p` to play, `+` to add songs, `-2` to remove song number 2, or `x` to delete the playlist.
 
@@ -164,7 +168,7 @@ The modular screen is enabled by default. Settings are saved in `datos/preferenc
 ./musica.sh mpris seek 30                   # Seek forward 30 seconds (-10 seeks backward)
 ```
 
-Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|stop|next|previous` commands control a player already running in the same desktop session; `stop` pauses and resets the current track to the beginning. Use `./musica.sh mpris volume 0.5` to set the volume to 50%, or `./musica.sh mpris seek 30` to seek forward 30 seconds (`-10` seeks backward). Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
+Even when secondary key hints are hidden, `p` (pause), `v` (visualizer), and `q` (quit) still work and remain visible. The `./musica.sh mpris status|play|pause|toggle|stop|next|previous` commands control a player already running in the same desktop session; `stop` pauses and resets the current track to the beginning. Use `./musica.sh mpris volume 0.5` to set the volume to 50%, or `./musica.sh mpris seek 30` to seek forward 30 seconds (`-10` seeks backward). Leave the MPRIS module enabled for automatic desktop integration. If no D-Bus session is available, normal playback continues.
 
 ## Troubleshooting
 
@@ -181,9 +185,11 @@ Even when secondary key hints are hidden, `p` (pause) and `q` (quit) still work 
 
 Still having trouble? Open a GitHub issue and include the output of `./tools/verificar.sh`.
 
-## Development and contributions
+## Custom visualizers and development
 
-The code is organised into small modules in `centromusical/`; see the module overview in the [Spanish README](README.md#-cómo-está-hecho). The development guide is currently in Spanish at [`docs/DESARROLLO.md`](docs/DESARROLLO.md). Contributions are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md) and run `./tools/verificar.sh` before submitting a change.
+The playback engine is in `centromusical/`; customizable library screens and visualizers are in `plugins/`. To add a visualizer, create `plugins/my_visualizer.py` with `NOMBRE = "My visualizer"` and `render(track, context)`, returning a list of terminal lines. Restart the player and press `v` to select it. See [`plugins/README.md`](plugins/README.md) for the API, available context, and security notes. Plugins run as Python code with your user permissions; use only code you trust.
+
+Contributions are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [development guide](docs/DESARROLLO.md). Run `./tools/verificar.sh` before submitting a change.
 
 ## Authorship and license
 

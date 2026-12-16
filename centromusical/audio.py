@@ -5,7 +5,7 @@ import os
 import time
 import threading
 from array import array
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from concurrent.futures import CancelledError, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -136,9 +136,12 @@ class CacheAudio:
 
 
 def flujo(path, st, preparado=None):
+    """Genera PCM estéreo y conserva muestras mono acotadas para visualización."""
     preparado = preparado or preparar_archivo(path)
     decoder = preparado.decoder
     buffer = preparado.buffer
+    muestras_visuales = st.setdefault("muestras_visuales", deque(maxlen=1024))
+    bloqueo_visual = st.setdefault("bloqueo_visual", threading.Lock())
     n = yield b""
     while True:
         seek_frame = st.pop("seek_frame", None)
@@ -157,6 +160,8 @@ def flujo(path, st, preparado=None):
                 decoder, buffer = nuevo_decoder, nuevo_buffer
                 st["fr"] = seek_frame
                 st["fin"] = not bool(buffer or decoder)
+                with bloqueo_visual:
+                    muestras_visuales.clear()
         if st["p"] or st["fin"]:
             n = yield b"\0" * (n * _BYTES_POR_FRAME)
             continue
@@ -191,7 +196,22 @@ def flujo(path, st, preparado=None):
             for i, muestra in enumerate(muestras):
                 muestras[i] = int(muestra * volumen)
             salida = bytearray(muestras.tobytes())
+        if salida:
+            muestras = array("h")
+            muestras.frombytes(salida)
+            with bloqueo_visual:
+                for i in range(0, len(muestras), 8):
+                    muestras_visuales.append((muestras[i] + muestras[i + 1]) // 2)
         n = yield bytes(salida)
+
+
+def leer_muestras_visuales(st):
+    """Copia una ventana acotada de PCM para analizarla fuera del callback de audio."""
+    bloqueo = st.get("bloqueo_visual")
+    if bloqueo is None:
+        return []
+    with bloqueo:
+        return list(st.get("muestras_visuales", ()))
 
 
 class Nulo:

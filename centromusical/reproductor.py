@@ -4,7 +4,9 @@
 import sys
 import time
 import select
-from . import config as C, audio, aprendizaje, biblioteca, portada, terminal, menus
+from plugins import descubrir
+from plugins.paleta import color_cancion, colorizar
+from . import config as C, audio, aprendizaje, biblioteca, terminal, menus
 
 
 def _resumen(x):
@@ -37,20 +39,59 @@ def _actualizar_progreso(x, frames):
     sys.stdout.flush()
 
 
-def pintar(x, siguientes=(), recientes=(), preferencias=None, aviso_mpris=None):
+def _lineas_visual(visualizador, cancion, st, estados):
+    estado = estados.setdefault(visualizador.NOMBRE, {})
+    if "error" in estado:
+        return [estado["error"]]
+    contexto = {
+        "color": color_cancion(cancion),
+        "estado": estado,
+        "frecuencia_muestreo": C.FRECUENCIA // 4,
+        "muestras": audio.leer_muestras_visuales(st),
+    }
+    try:
+        filas = visualizador.render(cancion, contexto)
+        if not isinstance(filas, list) or not all(isinstance(fila, str) for fila in filas):
+            raise TypeError("render() debe devolver una lista de líneas de texto")
+    except Exception as error:
+        mensaje = f"Error en visualizador {visualizador.NOMBRE}: {error}"
+        print(mensaje, file=sys.stderr)
+        estado["error"] = mensaje
+        return [mensaje]
+    alto = (C.PORTADA_ALTO_PX + 1) // 2
+    return [f" {visualizador.NOMBRE}"] + filas[:alto] + [""] * max(0, alto - len(filas))
+
+
+def _actualizar_visual(cancion, st, visualizador, estados):
+    filas = _lineas_visual(visualizador, cancion, st, estados)
+    sys.stdout.write("\x1b[s\x1b[H")
+    for fila in filas:
+        sys.stdout.write("\x1b[2K" + fila + "\n")
+    sys.stdout.write("\x1b[u")
+    sys.stdout.flush()
+
+
+def pintar(
+    x, siguientes=(), recientes=(), preferencias=None, aviso_mpris=None,
+    visualizador=None, estado_audio=None, estados_visualizador=None,
+):
     T = C.TECLAS
     preferencias = preferencias or {"modo": "modular", "modulos": {}}
     modular = preferencias["modo"] == "modular"
     modulos = preferencias["modulos"]
-    sys.stdout.write("\x1b[2J\x1b[H" + "\n".join(portada.portada(x["p"])) + "\n")
-    print(f"\n {x['t']}\n {x['a']} · {x['g']}")
+    visualizador = visualizador or descubrir()[0]
+    estado_audio = {} if estado_audio is None else estado_audio
+    estados_visualizador = {} if estados_visualizador is None else estados_visualizador
+    filas = _lineas_visual(visualizador, x, estado_audio, estados_visualizador)
+    sys.stdout.write("\x1b[2J\x1b[H" + "\n".join(filas) + "\n")
+    print(f"\n {colorizar(x['t'], color_cancion(x))}\n {x['a']} · {x['g']}")
     if modular and modulos.get("cola", True):
         print(" Siguientes: " + (" | ".join(_resumen(c) for c in siguientes[:3]) or "(vacía)"))
     if modular and modulos.get("recientes", True):
         print(" Recientes: " + (" | ".join(_resumen(c) for c in recientes[:3]) or "(vacía)"))
     if aviso_mpris:
         print(f" MPRIS no disponible: {aviso_mpris}")
-    controles = [f"{T['pausa']} pausa", f"{T['salir']} salir"]
+    controles = [f"{T['pausa']} pausa", f"{T['visualizar']} visualizador", f"{T['salir']} salir"]
     if modular and modulos.get("teclas", True):
         controles[1:1] = [
             f"{T['siguiente']} siguiente",
@@ -68,7 +109,14 @@ def reproducir(
     T = C.TECLAS
     preferencias = preferencias or {"modo": "modular", "modulos": {}}
     biblioteca.duracion(x)
-    pintar(x, siguientes, recientes, preferencias, aviso_mpris)
+    visualizadores = descubrir()
+    estados_visualizador = {}
+    indice_visualizador = 0
+    visualizador = visualizadores[indice_visualizador]
+    pintar(
+        x, siguientes, recientes, preferencias, aviso_mpris,
+        visualizador, {}, estados_visualizador,
+    )
     volumen = mpris.estado()["volume"] if mpris else 1.0
     st = {"p": False, "fin": False, "fr": 0, "vol": volumen}
     try:
@@ -83,6 +131,7 @@ def reproducir(
         print("\nError de audio:", e); time.sleep(2); return "salir"
     motivo = "fin"
     ultimo_progreso = 0.0
+    ultima_visualizacion = 0.0
     while not st["fin"]:
         error_busqueda = st.pop("seek_error", None)
         if error_busqueda:
@@ -91,6 +140,9 @@ def reproducir(
         if ahora - ultimo_progreso >= 1:
             _actualizar_progreso(x, st["fr"])
             ultimo_progreso = ahora
+        if getattr(visualizador, "DINAMICO", False) and ahora - ultima_visualizacion >= .12:
+            _actualizar_visual(x, st, visualizador, estados_visualizador)
+            ultima_visualizacion = ahora
         comando = mpris.siguiente_comando() if mpris else None
         if isinstance(comando, tuple):
             accion, valor = comando
@@ -122,8 +174,16 @@ def reproducir(
             elif c == T["anadir"]:
                 pv = st["p"]; st["p"] = True
                 terminal.fuera(lambda: menus.anadir(x, P))
-                pintar(x, siguientes, recientes, preferencias, aviso_mpris)
+                pintar(
+                    x, siguientes, recientes, preferencias, aviso_mpris,
+                    visualizador, st, estados_visualizador,
+                )
                 st["p"] = pv
+            elif c == T["visualizar"]:
+                indice_visualizador = (indice_visualizador + 1) % len(visualizadores)
+                visualizador = visualizadores[indice_visualizador]
+                _actualizar_visual(x, st, visualizador, estados_visualizador)
+                ultima_visualizacion = time.monotonic()
             elif c == T["siguiente"]: motivo = "siguiente"; break
             elif c == T["biblioteca"]: motivo = "biblioteca"; break
             elif c == T["salir"]: motivo = "salir"; break

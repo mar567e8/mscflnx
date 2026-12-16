@@ -24,6 +24,9 @@ t("librerías", imp)
 import miniaudio
 from centromusical import config as C, audio, aprendizaje, biblioteca, almacen, menus, portada, reproductor, spotify as spotify_mod
 from centromusical.app import completar_cola
+from plugins import descubrir as descubrir_plugins
+from plugins import ecualizador as plugin_ecualizador
+from plugins.paleta import color_cancion
 audio_mod = audio
 tmp = Path(tempfile.mkdtemp())
 (tmp / "m" / "sub").mkdir(parents=True)
@@ -206,6 +209,8 @@ def pantalla_modular():
         raise Exception("no se respetaron los módulos independientes")
     if "p pausa" not in texto or "q salir" not in texto:
         raise Exception("se ocultaron los controles esenciales")
+    if "v visualizador" not in texto:
+        raise Exception("falta la tecla para cambiar visualizadores")
     if "n siguiente" in texto:
         raise Exception("se mostró la ayuda de teclas desactivada")
     if "0:00/1:05" not in texto or "[------------]" not in texto:
@@ -217,6 +222,65 @@ def pantalla_modular():
         raise Exception("modo simple muestra los módulos visuales")
     return "visibilidad independiente y modo simple"
 t("interfaz modular", pantalla_modular)
+def plugins_visuales():
+    import tempfile as tempfile_mod
+    from contextlib import redirect_stdout
+    from unittest.mock import patch
+    import io
+    incluidos = descubrir_plugins()
+    nombres = [modulo.NOMBRE for modulo in incluidos]
+    if nombres[:2] != ["Portada", "Ecualizador"]:
+        raise Exception(f"faltan los visualizadores incluidos: {nombres}")
+    cancion = {"p": tmp / "m" / "sub" / "tono.wav", "r": "sub/tono.wav", "t": "Tono", "a": "Prueba"}
+    if color_cancion(cancion) != color_cancion(cancion):
+        raise Exception("el color de canción no es estable")
+    if color_cancion(cancion) == color_cancion({**cancion, "r": "otra.wav"}):
+        raise Exception("dos rutas de canción recibieron el mismo color")
+    salida = io.StringIO()
+    with patch("builtins.input", side_effect=["Tono", "1"]), redirect_stdout(salida):
+        if menus.buscar([cancion]) != cancion:
+            raise Exception("la búsqueda coloreada no devolvió la canción")
+    color = color_cancion(cancion)
+    if f"\x1b[38;2;{color[0]};{color[1]};{color[2]}m" not in salida.getvalue():
+        raise Exception("el color de canción no se aplicó en la biblioteca")
+    with tempfile_mod.TemporaryDirectory() as d:
+        Path(d, "mivista.py").write_text(
+            'NOMBRE = "Mi vista"\ndef render(cancion, contexto): return ["plugin propio"]\n',
+            encoding="utf-8",
+        )
+        cargados = descubrir_plugins(d)
+        if "Mi vista" not in [modulo.NOMBRE for modulo in cargados]:
+            raise Exception("no se descubrió el plugin personalizado")
+    return "plugins propios y colores estables en la biblioteca"
+t("plugins visuales", plugins_visuales)
+def ecualizador_tiempo_real():
+    st = {"p": False, "fin": False, "fr": 0}
+    flujo = audio.flujo(tmp / "m" / "sub" / "tono.wav", st)
+    next(flujo)
+    try:
+        for _ in range(16):
+            flujo.send(512)
+        muestras = audio.leer_muestras_visuales(st)
+        estado = {}
+        filas = plugin_ecualizador.render(
+            {"r": "sub/tono.wav"},
+            {
+                "muestras": muestras,
+                "frecuencia_muestreo": C.FRECUENCIA // 4,
+                "color": (255, 80, 40),
+                "estado": estado,
+            },
+        )
+        if len(muestras) != 1024 or len(estado.get("niveles", [])) != 8:
+            raise Exception("no se obtuvo una ventana PCM acotada o las ocho bandas")
+        if max(estado["niveles"]) <= 0 or not any("█" in fila for fila in filas):
+            raise Exception("no se detectó la señal de audio en las barras")
+        if not any("\x1b[38;2;255;80;40;1m" in fila for fila in filas):
+            raise Exception("las barras no usan el color RGB asignado a la canción")
+        return "ocho bandas analizadas desde PCM en tiempo real"
+    finally:
+        flujo.close()
+t("ecualizador en tiempo real", ecualizador_tiempo_real)
 def entradas_menu_invalidas():
     from contextlib import redirect_stdout
     from unittest.mock import patch
@@ -344,6 +408,7 @@ def e2e():
         buf = buf.split(txt, 1)[1]
     def env_(x): os.write(fd, x.encode()); time.sleep(.15)
     esp("Siguientes:"); esp("Recientes:"); esp("n siguiente")  # cola visible y arranca
+    env_("v"); esp("Ecualizador")
     if os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         from contextlib import redirect_stdout
         import io

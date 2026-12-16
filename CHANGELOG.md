@@ -12,6 +12,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - El empaquetado excluye correctamente los entornos locales y evita duplicarlos dentro de los paquetes.
 
 ## [Unreleased]
+### Añadido
+- Visualizadores intercambiables con la tecla `v`, plugins locales y ecualizador de ocho bandas a partir del audio PCM en tiempo real.
+- Color estable por canción en las listas y el mismo color para las barras del ecualizador.
+### Cambiado
+- Pantallas de biblioteca y dibujo de portada reorganizados en `plugins/`; la interfaz visual se puede extender sin reemplazar los controles comunes.
 
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido

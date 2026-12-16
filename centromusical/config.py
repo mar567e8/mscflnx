@@ -24,4 +24,4 @@ PUNTOS_COMPLETA = 1            # canción escuchada
 PUNTOS_SALTO = -0.5            # canción saltada pronto (salir NO penaliza)
 SPOTIFY_MS_MIN = 30000         # ms mínimos en el historial de Spotify para contar como escuchada
 
-TECLAS = dict(siguiente="n", pausa="p", anadir="a", biblioteca="b", salir="q")
+TECLAS = dict(siguiente="n", pausa="p", anadir="a", biblioteca="b", visualizar="v", salir="q")
