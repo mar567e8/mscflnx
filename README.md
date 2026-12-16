@@ -14,8 +14,25 @@ Un reproductor de música local, **offline y adaptativo para la terminal de Linu
 
 **Español** · [English](README.en.md)
 
-**Última release pública:** [v0.2.0-beta.2 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Los cambios nuevos de biblioteca y visualizadores están en `main` y aún no forman parte de esa release.
+**Última release:** [v0.2.0-beta.4: notas y descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.4).
 
+## Índice
+- [Qué hace](#que-hace)
+- [Para quién es](#para-quien)
+- [Guía rápida](#guia-rapida)
+- [Ayuda a probar la beta](#probar-beta)
+- [Teclas](#teclas)
+- [Biblioteca y listas](#biblioteca-listas)
+- [Importar Spotify](#importar-spotify)
+- [Otros comandos](#otros-comandos)
+- [Módulos y controles](#modulos-controles)
+- [Solución de problemas](#solucion-problemas)
+- [Cómo está hecho](#como-esta-hecho)
+- [Personalización](#personalizacion)
+- [Contribuir](#contribuir)
+- [Autoría y licencia](#autoria-licencia)
+
+<a id="que-hace"></a>
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).
 - **Aprende** de lo que escuchas y salta menos las canciones que te gustan. Opcional: importa tu historial de Spotify.
@@ -29,10 +46,12 @@ Un reproductor de música local, **offline y adaptativo para la terminal de Linu
 - **Portátil**: lleva su propio Python y sus librerías. Compatible con Linux de 64 bits con glibc en x86_64 y ARM64 (aarch64). La CI está configurada para Ubuntu en ambas arquitecturas; se buscan pruebas de usuarios en CachyOS, Arch e Hyprland. Alpine/musl no está soportado.
 - **Funciona en Hyprland**: es una aplicación de terminal, no necesita un escritorio concreto. Ábrela en tu terminal habitual (por ejemplo, Kitty, foot o Alacritty); el audio usa el backend de sonido configurado en tu sistema.
 
+<a id="para-quien"></a>
 ## Para quién es
 
 Para quien ya tiene archivos de música y quiere una experiencia sencilla en terminal, con selección que aprende de lo que escucha y datos locales. No intenta reemplazar servicios de streaming ni ser un centro multimedia gráfico.
 
+<a id="guia-rapida"></a>
 ## 🚀 Guía rápida para novatos
 No hace falta saber programar. Solo copiar y pegar comandos en la **terminal** (en la mayoría de escritorios se abre con `Ctrl+Alt+T`, o buscando "Terminal" en el menú).
 
@@ -82,10 +101,12 @@ Debe terminar con `TODO CORRECTO` y oirás un tono corto.
 ```
 La próxima vez basta con `./musica.sh`: recuerda la carpeta.
 
+<a id="probar-beta"></a>
 ## Ayuda a probar la beta
 
 Si la pruebas, informa de qué funcionó y qué no mediante un [issue](https://github.com/mar567e8/mscflnx/issues/new/choose). Incluye distro y versión, arquitectura (`uname -m`), terminal, backend de audio y la salida de `./tools/verificar.sh`. Las pruebas reales en CachyOS, Hyprland y ARM64 son especialmente útiles.
 
+<a id="teclas"></a>
 ## ⌨️ Teclas
 | Tecla | Acción |
 |---|---|
@@ -98,6 +119,7 @@ Si la pruebas, informa de qué funcionó y qué no mediante un [issue](https://g
 
 En los menús escribes el **número** de la opción y pulsas Enter. Enter solo = volver.
 
+<a id="biblioteca-listas"></a>
 ## 📚 Biblioteca y listas
 Pulsa `b`: **1** buscar · **2** géneros · **3** artistas · **4** listas · **5** estadísticas · **6** todas las canciones · **7** Favoritos · **8** reproducidas recientemente. La búsqueda tolera acentos y errores pequeños; muestra coincidencias locales.
 
@@ -107,6 +129,7 @@ En **Favoritos**, `+` busca canciones locales y `i` importa listas M3U/M3U8 o ex
 
 **Reproducidas recientemente** conserva hasta 100 canciones en orden de reproducción para la carpeta de música actual.
 
+<a id="importar-spotify"></a>
 ## 🎧 Importar tu historial de Spotify (opcional)
 Sirve para que el programa conozca tus gustos desde el primer día.
 1. En Spotify (web) → **Cuenta → Privacidad** → pide **"Historial de streaming ampliado"**. Te enviarán un `.zip` por correo (puede tardar días).
@@ -114,6 +137,7 @@ Sirve para que el programa conozca tus gustos desde el primer día.
 
 Tus datos se quedan en tu ordenador, dentro de `datos/`.
 
+<a id="otros-comandos"></a>
 ## 🧰 Otros comandos
 ```
 ./musica.sh -r        # releer las etiquetas de toda la música (si cambiaste archivos)
@@ -121,6 +145,7 @@ MUSICA_SIN_AUDIO=1 ./musica.sh   # sin tarjeta de sonido (pruebas)
 MUSICA_DATOS=/ruta ./musica.sh   # guardar los datos en otra carpeta
 ```
 
+<a id="modulos-controles"></a>
 ## 🧩 Módulos y controles de escritorio
 La pantalla modular viene activada por defecto. Los ajustes se guardan en `datos/preferencias.json`:
 ```
@@ -137,6 +162,7 @@ La pantalla modular viene activada por defecto. Los ajustes se guardan en `datos
 ```
 Aunque ocultes las teclas secundarias, `p` (pausa), `v` (visualizador) y `q` (salir) siguen funcionando y se muestran. Las acciones `./musica.sh mpris status|play|pause|toggle|stop|next|previous` controlan un reproductor que ya esté abierto en la misma sesión de escritorio; `stop` pausa y reinicia la canción al principio. También puedes usar `./musica.sh mpris volume 0.5` para fijar el volumen al 50 % o `./musica.sh mpris seek 30` para avanzar 30 segundos (`-10` retrocede). Para la integración automática, deja activado el módulo MPRIS; si no hay sesión D-Bus, la reproducción normal sigue funcionando.
 
+<a id="solucion-problemas"></a>
 ## 🩺 Si algo falla
 | Problema | Solución |
 |---|---|
@@ -151,6 +177,7 @@ Aunque ocultes las teclas secundarias, `p` (pausa), `v` (visualizador) y `q` (sa
 
 ¿Sigue fallando? Abre un *issue* con el resultado de `./tools/verificar.sh`.
 
+<a id="como-esta-hecho"></a>
 ## 🧩 ¿Cómo está hecho?
 El código está separado por responsabilidades. La biblioteca personalizable y los visualizadores están en `plugins/`; el motor y la reproducción permanecen en `centromusical/`.
 
@@ -181,15 +208,18 @@ def render(cancion, contexto):
 
 Reinicia el reproductor y pulsa `v` hasta llegar a tu visualizador. Los plugins son código Python local y se ejecutan con los permisos de tu usuario: instala solo plugins cuyo código consideres confiable. La guía completa está en [`plugins/README.md`](plugins/README.md).
 
+<a id="personalizacion"></a>
 ## 🛠️ Personalízalo
 - Cambiar teclas, tamaño de portada o formatos → `centromusical/config.py`.
 - Otro algoritmo de gustos → `aprendizaje.peso()`.
 - Biblioteca y visualizadores → `plugins/` y [`plugins/README.md`](plugins/README.md).
 - Arquitectura y pruebas → guía completa en [docs/DESARROLLO.md](docs/DESARROLLO.md).
 
+<a id="contribuir"></a>
 ## 🤝 Contribuir
 ¡Toda ayuda cuenta, también la de quien empieza! Lee [CONTRIBUTING.md](CONTRIBUTING.md). Antes de enviar cambios ejecuta `./tools/verificar.sh`. Ideas en marcha: versión para ESP32, más formatos, temas de color, traducciones.
 
+<a id="autoria-licencia"></a>
 ## ✍️ Autoría y licencia
 Creado por **Marco Acebes Luna**. Es software libre bajo **GPL-3.0**: puedes usarlo, modificarlo y compartirlo, siempre que conserves la autoría y distribuyas las modificaciones bajo la misma licencia (`LICENSE` y `NOTICE`). Para citarlo: `CITATION.cff`.
 

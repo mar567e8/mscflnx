@@ -4,7 +4,20 @@ An **offline, adaptive music player for Linux terminals**. It displays album art
 
 [Español](README.md) · **English**
 
-**Latest public release:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). The new library and visualizer changes are on `main` and are not included in that release yet.
+**Latest release:** [v0.2.0-beta.4: notes and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.4).
+
+## Contents
+- [Features](#features)
+- [Who is it for?](#who-is-it-for)
+- [Installation and first run](#installation-and-first-run)
+- [Help test the beta](#help-test-the-beta)
+- [Playback controls](#playback-controls)
+- [Library and playlists](#library-and-playlists)
+- [Import Spotify history](#import-spotify-history)
+- [Other commands and settings](#other-commands-and-settings)
+- [Troubleshooting](#troubleshooting)
+- [Custom visualizers and development](#custom-visualizers-and-development)
+- [Authorship and license](#authorship-and-license)
 
 ## Features
 
