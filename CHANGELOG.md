@@ -1,7 +1,7 @@
 # Cambios
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Unreleased]
+## [0.2.0-beta.3] - 2026-12-16
 ### Cambiado
 - README enfocado en el público objetivo y una guía más útil para probar y reportar la beta.
 - Plantillas de issues piden contexto para reproducir fallos y priorizar solicitudes.
@@ -9,6 +9,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Las selecciones inválidas en los menús se informan sin alterar listas.
 - El escaneo reconstruye índices con formato incorrecto y avisa cuando un archivo desaparece o sus etiquetas no se pueden leer.
 - Las listas guardadas con una estructura incorrecta se informan antes de abrir el reproductor, sin sobrescribir el archivo.
+- El empaquetado excluye correctamente los entornos locales y evita duplicarlos dentro de los paquetes.
+
+## [Unreleased]
 
 ## [0.2.0-beta.2] - 2026-12-15
 ### Añadido

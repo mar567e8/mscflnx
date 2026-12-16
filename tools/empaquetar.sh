@@ -37,8 +37,10 @@ S=$(mktemp -d)
 trap 'rm -rf "$S"' EXIT
 N="musica-$V-$SUFFIX"
 mkdir -p "$S/$N/LICENSES" "$S/$N/runtime" "$S/$N/libs" dist
-tar --exclude=.git --exclude=datos --exclude=dist --exclude=__pycache__ \
-  --exclude=runtime --exclude=libs -cf - . | tar -xf - -C "$S/$N"
+tar --exclude=.git --exclude=./.git --exclude=datos --exclude=./datos \
+  --exclude=dist --exclude=./dist --exclude=__pycache__ --exclude=./__pycache__ \
+  --exclude=runtime --exclude=./runtime --exclude=libs --exclude=./libs \
+  -cf - . | tar -xf - -C "$S/$N"
 for A in $ARCH_LIST; do
   cp -a "runtime/$A" "$S/$N/runtime/$A"
   cp -a "libs/$A" "$S/$N/libs/$A"

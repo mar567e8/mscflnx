@@ -14,7 +14,7 @@ Un reproductor de música local, **offline y adaptativo para la terminal de Linu
 
 **Español** · [English](README.en.md)
 
-**Beta de prueba:** [v0.2.0-beta.2 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Descarga el paquete `x86_64` o `aarch64` según tu equipo, descomprímelo y ejecuta `./musica.sh ~/Música` desde la carpeta extraída. El ZIP del código fuente requiere preparar el entorno con `./tools/bootstrap.sh`.
+**Beta de prueba:** [v0.2.0-beta.3 y sus descargas](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.3). Descarga el paquete `x86_64` o `aarch64` según tu equipo, descomprímelo y ejecuta `./musica.sh ~/Música` desde la carpeta extraída. El ZIP del código fuente requiere preparar el entorno con `./tools/bootstrap.sh`.
 
 ## ✨ Qué hace
 - Reproduce **mp3, flac, ogg y wav** de la carpeta que tú elijas (absoluta o relativa).

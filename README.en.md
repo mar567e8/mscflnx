@@ -4,7 +4,7 @@ An **offline, adaptive music player for Linux terminals**. It displays album art
 
 [Español](README.md) · **English**
 
-**Test beta:** [v0.2.0-beta.2 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.2). Download the `x86_64` or `aarch64` package for your computer, extract it, and run `./musica.sh ~/Music` from the extracted folder. The source ZIP requires preparing the environment with `./tools/bootstrap.sh`.
+**Test beta:** [v0.2.0-beta.3 and downloads](https://github.com/mar567e8/mscflnx/releases/tag/v0.2.0-beta.3). Download the `x86_64` or `aarch64` package for your computer, extract it, and run `./musica.sh ~/Music` from the extracted folder. The source ZIP requires preparing the environment with `./tools/bootstrap.sh`.
 
 ## Features
 

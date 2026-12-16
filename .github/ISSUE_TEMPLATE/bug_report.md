@@ -3,7 +3,7 @@ name: Fallo
 about: Algo no funciona
 labels: bug
 ---
-**Versión** (por ejemplo, `v0.2.0-beta.2` o el commit)
+**Versión** (por ejemplo, `v0.2.0-beta.3` o el commit)
 
 **Qué pasó y qué esperabas**
 
